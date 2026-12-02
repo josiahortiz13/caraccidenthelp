@@ -455,6 +455,41 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 
 @media(max-width:600px){nav{padding:12px 16px}.hero{padding:60px 16px 80px}.stats-inner{grid-template-columns:repeat(2,1fr)}}
 @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,.6)}50%{box-shadow:0 0 0 8px rgba(255,68,68,0)}}
+
+/* VIDEO (ES) */
+.btn-call{
+  width:100%;padding:22px 32px;
+  background:var(--red);color:#fff;
+  font-weight:900;font-size:20px;font-family:'Inter',sans-serif;
+  border:none;border-radius:16px;cursor:pointer;
+  text-decoration:none;display:block;text-align:center;
+  letter-spacing:-.3px;
+  animation:btnGlow 2s ease-in-out infinite;
+  transition:background .2s,transform .2s;
+}
+.btn-call:hover{background:var(--red-dark);transform:translateY(-2px)}
+.btn-scroll{
+  width:100%;padding:18px 32px;
+  background:transparent;color:var(--text);
+  font-weight:700;font-size:15px;font-family:'Inter',sans-serif;
+  border:1px solid var(--border);border-radius:16px;cursor:pointer;
+  transition:border-color .2s;
+}
+.btn-scroll:hover{border-color:var(--red)}
+/* VIDEO */
+.video-section{position:relative;z-index:1;padding:80px 24px;border-top:1px solid var(--border);text-align:center}
+.vid-wrap{width:100%;max-width:min(880px,calc(80svh * 16 / 9));margin:32px auto 0;border-radius:16px;overflow:hidden;border:1px solid var(--red-border);background:#000}
+.vid-wrap video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.video-section .sec-sub{margin-bottom:0}
+.vid-desc{font-size:13px;color:var(--muted);max-width:620px;margin:14px auto 0}
+.vid-cta{display:flex;flex-direction:column;gap:12px;max-width:440px;margin:24px auto 0}
+.vid-cta .btn-scroll{display:block;text-decoration:none;text-align:center}
+.vid-fine{font-size:12px;color:var(--muted);margin-top:14px}
+@media(max-width:680px){
+  .video-section{padding:60px 16px}
+  .vid-wrap{max-width:min(420px,calc(78svh * 9 / 16))}
+  .vid-wrap.portrait video{aspect-ratio:9/16}
+}
 </style>
 <style>html,body{overflow-x:clip}.urgency-ticker{overflow:hidden;max-width:100%}</style>
 <script src="/attribution.js"></script>
@@ -581,6 +616,47 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
     <div class="stat-item fade-up"><div class="stat-num" data-static="ES">ES</div><div class="stat-label">Hablamos Español</div></div>
   </div>
 </div>
+
+
+<!-- VIDEO -->
+<section class="video-section" id="video" aria-labelledby="video-title">
+  <p class="sec-label">Mira · Menos de 20 segundos</p>
+  <h2 class="sec-title" id="video-title">Un choque lo<br/>cambia todo.</h2>
+  <p class="sec-sub">Disponibles 24/7 para ayudarte a encontrar el abogado correcto.</p>
+  <div class="vid-wrap" id="vid-wrap">
+    <video id="chx-video" controls playsinline preload="metadata" poster="/media/crashhelptx-ad-16x9-es-v6.jpg" aria-describedby="video-desc">
+      <source src="/media/crashhelptx-ad-16x9-es-v6.mp4" type="video/mp4"/>
+      <source src="/media/crashhelptx-ad-16x9-es-v6.webm" type="video/webm"/>
+    </video>
+  </div>
+  <p class="vid-desc" id="video-desc">Dramatización de un choque desde dentro del carro. Texto en pantalla: "Un día normal camino a casa." "Solo toma un segundo." "Todo cambia." "¿Te chocó otro conductor en Texas?" "Podrías tener derecho a dinero por tu choque. Averiguarlo es gratis." Tarjeta final de CrashHelp TX: llama gratis 24/7, (346) 860-1929, crashhelptx.com/es. Servicio de referidos, no es un bufete de abogados. No se promete ningún resultado. Sin voz.</p>
+  <div class="vid-cta">
+    <a href="#form-section" class="btn-call">Revisión gratis de tu caso →</a>
+    <a href="tel:+13468601929" class="btn-scroll">📞 Llamar — (346) 860-1929</a>
+  </div>
+  <p class="vid-fine">CrashHelp TX es un servicio de referidos, no un bufete de abogados. No se promete ningún resultado.</p>
+</section>
+<script>
+(function () {
+  var v = document.getElementById('chx-video'), wrap = document.getElementById('vid-wrap');
+  if (!v) return;
+  if (window.matchMedia && matchMedia('(max-width: 680px)').matches) {
+    wrap.classList.add('portrait');
+    v.setAttribute('poster', '/media/crashhelptx-ad-9x16-es-v6.jpg');
+    v.querySelectorAll('source').forEach(function (s) { s.setAttribute('src', s.getAttribute('src').replace('-16x9-es-v6', '-9x16-es-v6')); });
+    v.load();
+  }
+  var sent = {};
+  function ev(name) {
+    if (sent[name]) return; sent[name] = 1;
+    var d = { video: 'crashhelptx-ad-es-v6', format: wrap.classList.contains('portrait') ? 'vertical' : 'feed', lang: 'es' };
+    try { window.gtag && gtag('event', name, d); } catch (e) {}
+    try { window.fbq && fbq('trackCustom', name, d); } catch (e) {}
+  }
+  v.addEventListener('play', function () { ev('video_play'); });
+  v.addEventListener('ended', function () { ev('video_complete'); });
+})();
+</script>
 
 <!-- WHY SECTION -->
 <section class="section">
