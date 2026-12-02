@@ -5,6 +5,7 @@ const tw = require('../lib/twilio');
 const email = require('../lib/email');
 const { sendJson, clientIp, fill } = require('../lib/util');
 const log = require('../lib/log');
+const botalert = require('../lib/botalert');
 
 const ALLOWED_ORIGINS = ['https://www.crashhelptx.com', 'https://crashhelptx.com'];
 
@@ -31,6 +32,7 @@ module.exports = async (req, res) => {
 
   try {
     const result = await leads.intake(data, { actor: 'web_form' });
+    await botalert.notifyBot(data, result); // optional Telegram ping to the owner; never throws
     return sendJson(res, 200, { ok: true, lead_id: result.lead_id });
   } catch (err) {
     // Last-resort path: the database is down, so the lead could not be saved.
