@@ -1,9 +1,11 @@
 // /api/radar — private Crash Radar dashboard data (staff login required).
 // GET  ?a=list&severity=MAJOR|MINOR|UNKNOWN&status=ACTIVE|CLEARED|UNKNOWN&hours=24
 // GET  ?a=history&incident=1861569
+// GET  ?a=intel&days=30      (aggregate counts by corridor / time of day only; no individual incidents)
 // POST ?a=poll-now            (owner; respects the feed: still at most one fetch per call)
 // POST ?a=alert-settings      (owner; who gets radar alerts is always the owner's own phone/email)
 const radar = require('../lib/radar');
+const intel = require('../lib/intel');
 const store = require('../lib/store');
 const auth = require('../lib/auth');
 const { sendJson, normalizeEmail } = require('../lib/util');
@@ -22,6 +24,7 @@ module.exports = async (req, res) => {
       return sendJson(res, 200, { ...out, alerts: { sms: !!s.radar_alert_sms, email: !!s.radar_alert_email, severity: s.radar_alert_severity, max_per_hour: s.radar_alert_max_per_hour, to_phone: !!s.primary_phone, to_email: !!s.primary_email,
         extra_emails: user.role === 'owner' ? (s.radar_alert_emails || []) : undefined } });
     }
+    if (a === 'intel') return sendJson(res, 200, await intel.summary(req.query));
     if (a === 'history') return sendJson(res, 200, { events: await radar.incidentHistory(req.query.incident) });
     if (req.method !== 'POST') return sendJson(res, 405, {});
     if (user.role !== 'owner') return sendJson(res, 403, { error: 'Owner only' });
