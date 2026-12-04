@@ -236,7 +236,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="sec" style="margin:4px 0 10px">Money (owner-entered)</div>
       <div class="tablebox"><table><tbody id="repMoney"></tbody></table></div>
       <div class="sec" style="margin:4px 0 10px">Sources &amp; campaigns</div>
-      <div class="tablebox"><table><thead><tr><th>Source</th><th>Campaign</th><th class="num">Inquiries</th><th class="num">Qualified</th></tr></thead><tbody id="repSources"></tbody></table></div>
+      <div class="tablebox"><table><thead><tr><th>Source</th><th>Campaign</th><th class="num">Inquiries</th><th class="num">Contacted</th><th class="num">Qualified</th><th class="num">Appts</th><th class="num">Referred</th></tr></thead><tbody id="repSources"></tbody></table></div>
       <div class="sec" style="margin:4px 0 10px">Enter this month's numbers</div>
       <form class="row" id="ledgerForm" style="margin-bottom:10px">
         <label>Type <select name="kind"><option value="ad_spend">Ad spend ($)</option><option value="revenue">Verified revenue ($)</option><option value="expense">Operating expense ($)</option><option value="ad_clicks">Ad clicks (count)</option><option value="visitors">Website visitors (count)</option></select></label>
@@ -690,7 +690,7 @@ async function loadReport() {
   const [r, l, a] = await Promise.all([api('report', { params: { month: mi.value } }), api('ledger', { params: { month: mi.value } }), api('audit-log')]);
   const t = r.totals;
   $('#repNote').textContent = r.note;
-  $('#repKpis').innerHTML = [['Inquiries', num(t.inquiries)], ['Valid', num(t.valid)], ['Qualified', num(t.qualified)], ['Quiz', num(t.quiz)],
+  $('#repKpis').innerHTML = [['Inquiries', num(t.inquiries)], ['Valid', num(t.valid)], ['Contacted', num(t.contacted)], ['Qualified', num(t.qualified)], ['Appointments', num(t.appointments)], ['Referred', num(t.referred)], ['Avg to qualified', fmtDur(t.avg_to_qualified_sec)], ['Quiz', num(t.quiz)],
     ['Callbacks done', `${num(t.callbacks_completed)}/${num(t.callbacks_requested)}`], ['Avg callback', fmtDur(t.avg_callback_sec)], ['Avg response', fmtDur(t.avg_response_sec)], ['Inbound calls', num(t.inbound_calls)]]
     .map(([k, v]) => `<div class="kpi"><div class="n" style="font-size:24px">${v}</div><div class="l">${k}</div></div>`).join('');
   $('#repChannels').innerHTML = r.channels.map((c) => `<tr><td>${{ meta: 'Meta (FB/IG)', google: 'Google', other: 'Other / organic' }[c.channel]}</td><td class="num">${c.inquiries}</td><td class="num">${c.qualified}</td><td class="num">${money(c.spend)}</td><td class="num">${money(c.cost_per_inquiry)}</td><td class="num">${money(c.cost_per_qualified)}</td><td class="num">${num(c.ad_clicks)}</td><td class="num">${pct(c.conversion_rate)}</td></tr>`).join('');
@@ -698,7 +698,7 @@ async function loadReport() {
   $('#repMoney').innerHTML = [['Ad spend', money(m.ad_spend)], ['Verified revenue', money(m.revenue)], ['Operating expenses', money(m.expenses)], ['Profit / loss', money(m.profit)], ['Cost per inquiry', money(m.cost_per_inquiry)], ['Cost per qualified inquiry', money(m.cost_per_qualified)],
     ['Website visitors', num(tr.visitors)], ['Visitor → inquiry', pct(tr.visitor_to_inquiry)], ['Ad clicks', num(tr.ad_clicks)], ['Ad click → inquiry', pct(tr.click_to_inquiry)], ['Callback completion', pct(r.callback_completion)]]
     .map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('');
-  $('#repSources').innerHTML = r.by_source.length ? r.by_source.map((s) => `<tr><td>${esc(s.source)}</td><td>${esc(s.campaign)}</td><td class="num">${s.inquiries}</td><td class="num">${s.qualified}</td></tr>`).join('') : '<tr><td colspan="4">No inquiries this month.</td></tr>';
+  $('#repSources').innerHTML = r.by_source.length ? r.by_source.map((s) => `<tr><td>${esc(s.source)}</td><td>${esc(s.campaign)}</td><td class="num">${s.inquiries}</td><td class="num">${s.contacted}</td><td class="num">${s.qualified}</td><td class="num">${s.appointments}</td><td class="num">${s.referred}</td></tr>`).join('') : '<tr><td colspan="7">No inquiries this month.</td></tr>';
   const kindName = { ad_spend: 'Ad spend', revenue: 'Revenue', expense: 'Expense', ad_clicks: 'Ad clicks', visitors: 'Visitors' };
   $('#ledgerBody').innerHTML = l.entries.length ? l.entries.map((e) => `<tr><td>${kindName[e.kind]}</td><td>${esc(e.channel)}</td><td class="num">${['ad_clicks', 'visitors'].includes(e.kind) ? num(e.amount) : money(e.amount)}</td><td>${esc(e.note || '')}</td><td>${esc(e.created_by || '')}</td><td><button class="btn" data-del="${e.id}">Delete</button></td></tr>`).join('') : '<tr><td colspan="6">Nothing entered for this month.</td></tr>';
   $('#auditBody').innerHTML = a.entries.map((e) => `<tr><td>${esc(when(e.at))}</td><td>${esc(e.actor)}</td><td>${esc(pretty(e.action))}</td><td>${esc(e.lead_id || '')}</td></tr>`).join('');

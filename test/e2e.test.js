@@ -980,3 +980,26 @@ test('53. Every city page uses the consented quiz funnel (no old no-consent hero
     assert.doesNotMatch(src, /handleMiniSubmit|hero-mini-form" onsubmit/, `${f}: old hero form removed`);
   }
 });
+
+test('54. Conversion funnel: qualified_at is sticky, funnel counts by source, click-ID export has no personal data', async () => {
+  const month = new Date().toLocaleString('sv-SE', { timeZone: 'America/Chicago' }).slice(0, 7);
+  const a = await submit({ phone: '(832) 555-0271', email: 'c1@example.com', utm_source: 'facebook', utm_campaign: 'conv-test', fbclid: 'fb-conv-1' });
+  await submit({ phone: '(832) 555-0272', email: 'c2@example.com', utm_source: 'facebook', utm_campaign: 'conv-test', fbclid: 'fb-conv-2' });
+  assert.equal((await lead(a.json.lead_id)).qualified_at, null, 'not qualified yet');
+  await admin('status-change', { method: 'POST', body: { lead_id: a.json.lead_id, status: 'QUALIFIED' } });
+  const q1 = (await lead(a.json.lead_id)).qualified_at; assert.ok(q1);
+  await admin('status-change', { method: 'POST', body: { lead_id: a.json.lead_id, status: 'REFERRED' } });
+  await admin('status-change', { method: 'POST', body: { lead_id: a.json.lead_id, status: 'CLOSED' } });
+  const l = await lead(a.json.lead_id);
+  assert.equal(new Date(l.qualified_at).getTime(), new Date(q1).getTime(), 'first qualified time is kept'); assert.ok(l.referred_at);
+  const r = (await admin('report', { params: { month } })).json;
+  const row = r.by_source.find((s) => s.campaign === 'conv-test');
+  assert.equal(row.inquiries, 2); assert.equal(row.qualified, 1, 'a closed lead still counts as qualified'); assert.equal(row.referred, 1); assert.equal(row.contacted, 1);
+  assert.ok(r.totals.avg_to_qualified_sec >= 0);
+  const ex = await admin('conversions', { params: { month } });
+  assert.equal(ex.status, 200);
+  const rows = ex.json.rows.filter((x) => x.lead_id === a.json.lead_id);
+  assert.equal(rows.length, 1); assert.equal(rows[0].fbclid, 'fb-conv-1');
+  assert.doesNotMatch(JSON.stringify(ex.json), /555-?0271|c1@example|\+1832/, 'no phone or email in export');
+  assert.equal((await admin('conversions', { cookie: staffCookie, params: { month } })).status, 403, 'owner only');
+});
