@@ -965,3 +965,18 @@ test('52. Consent checkboxes are never pre-checked on any page (visitors must ch
   const js = fs.readFileSync(path.join(root, 'funnel.js'), 'utf8');
   assert.match(js, /consent: f\.contact_consent\.checked/, 'funnel only remembers the visitor\'s own tick');
 });
+
+test('53. Every city page uses the consented quiz funnel (no old no-consent hero form), with its own city as the area', async () => {
+  const fs = require('fs'), path = require('path');
+  const root = path.join(__dirname, '..');
+  const cityPages = fs.readdirSync(root).filter((f) => f.endsWith('.html') && fs.readFileSync(path.join(root, f), 'utf8').includes('Free Help · '));
+  assert.ok(cityPages.length >= 30, `expected 30+ city pages, found ${cityPages.length}`);
+  for (const f of cityPages) {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.match(src, /<div data-chx-quiz data-lang="en" data-source="city-quiz" data-area="[A-Za-z .]+"><\/div>/, `${f}: quiz mount with a city`);
+    assert.match(src, /<script src="\/funnel\.js" defer><\/script>/, `${f}: funnel.js`);
+    assert.match(src, /href="\/funnel\.css"/, `${f}: funnel.css`);
+    assert.match(src, /class="chx-sticky"/, `${f}: sticky call bar`);
+    assert.doesNotMatch(src, /handleMiniSubmit|hero-mini-form" onsubmit/, `${f}: old hero form removed`);
+  }
+});
