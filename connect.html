@@ -203,7 +203,7 @@ footer p{margin:0 0 8px}
       const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ city: payload.crash_city || '', desc: payload.description || '' }, payload)) });
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error || 'Something went wrong. Please call (346) 860-1929.');
-      try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, { eventID: r.lead_id }); } catch (e) {}
+      try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, { eventID: r.event_id || r.lead_id }); } catch (e) {}
       $('#doneRef').textContent = r.lead_id ? 'Reference ' + r.lead_id : '';
       $('#doneMsg').textContent = payload.callback_window && payload.callback_window !== 'asap'
         ? `Got it. Someone will call you this ${payload.callback_window} (Houston time), or at the next available ${payload.callback_window}.`

@@ -134,7 +134,7 @@
       fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (r) { if (!res.ok) throw new Error(r.error || L().eGen); return r; }); })
         .then(function (r) {
-          track(true, 'Lead', { ga: 'form_submit', meta: { content_name: payload.source }, eventID: r.lead_id });
+          track(true, 'Lead', { ga: 'form_submit', meta: { content_name: payload.source }, eventID: r.event_id || r.lead_id });
           done = true; renderDone();
         })
         .catch(function (ex) { err.textContent = ex.message || L().eGen; btn.disabled = false; btn.textContent = L().submit; });
