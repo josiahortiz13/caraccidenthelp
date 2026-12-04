@@ -267,3 +267,65 @@ UPDATE leads l SET qualified_at = COALESCE(l.qualified_at, (SELECT min(e.at) FRO
   WHERE l.qualified_at IS NULL AND l.lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED');
 UPDATE leads SET qualified_at = COALESCE(updated_at, created_at) WHERE qualified_at IS NULL AND lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED');
 UPDATE leads SET referred_at = COALESCE(updated_at, created_at) WHERE referred_at IS NULL AND lead_status = 'REFERRED';
+
+-- Partner CRM: attorneys, clinics, body shops, towing. Business contacts only; no lead data lives here.
+-- There is deliberately NO price-per-lead, per-case, fee or revenue-share column on any partner or referral table.
+-- Texas forbids paying or being paid for attorney referrals outside the rules (Tex. Disciplinary Rules 7.03 / 5.04,
+-- Tex. Occ. Code ch. 952, Penal Code §38.12 barratry). See docs/PARTNERS.md and LEGAL_REVIEW.md items 11 and 14.
+CREATE TABLE IF NOT EXISTS partners (
+  id                  BIGSERIAL PRIMARY KEY,
+  kind                TEXT NOT NULL DEFAULT 'other',      -- law_firm | medical | body_shop | towing | other
+  name                TEXT NOT NULL,
+  contact_name        TEXT,
+  contact_email       TEXT,
+  contact_phone       TEXT,
+  website             TEXT,
+  bar_number          TEXT,                               -- State Bar of Texas number (law firms)
+  counties            TEXT[] NOT NULL DEFAULT '{}',       -- counties served
+  case_types          TEXT[] NOT NULL DEFAULT '{}',
+  languages           TEXT[] NOT NULL DEFAULT '{}',
+  agreement_status    TEXT NOT NULL DEFAULT 'prospect',   -- prospect | in_talks | agreement_sent | signed | paused | ended
+  agreement_signed_at TIMESTAMPTZ,
+  agreement_doc_ref   TEXT,                               -- where the signed agreement is filed (text only, no upload)
+  monthly_cap         INT,                                -- max referrals per calendar month the partner agreed to (count, not money)
+  notes               TEXT,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS partners_status_idx ON partners (agreement_status);
+
+CREATE TABLE IF NOT EXISTS partner_activity (
+  id         BIGSERIAL PRIMARY KEY,
+  partner_id BIGINT NOT NULL REFERENCES partners(id) ON DELETE CASCADE,
+  at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  actor      TEXT NOT NULL,
+  type       TEXT NOT NULL,                               -- note | call | email | meeting | status_change | referral
+  text       TEXT
+);
+CREATE INDEX IF NOT EXISTS partner_activity_partner_idx ON partner_activity (partner_id, at);
+
+-- A referral row records that staff shared (or plan to share) a lead with a partner. The app never sends lead
+-- data anywhere itself: status 'sent' means a person shared it manually, outside this system.
+CREATE TABLE IF NOT EXISTS referrals (
+  id               BIGSERIAL PRIMARY KEY,
+  lead_id          TEXT NOT NULL,
+  partner_id       BIGINT NOT NULL REFERENCES partners(id),
+  status           TEXT NOT NULL DEFAULT 'proposed',     -- proposed | sent | accepted | declined | retained | closed
+  consent_verified BOOLEAN NOT NULL DEFAULT false,
+  consent_snapshot TEXT,                                  -- the share-consent record as it stood when the referral was created
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  sent_at          TIMESTAMPTZ,
+  actor            TEXT NOT NULL,
+  notes            TEXT
+);
+CREATE INDEX IF NOT EXISTS referrals_lead_idx ON referrals (lead_id);
+CREATE INDEX IF NOT EXISTS referrals_partner_idx ON referrals (partner_id, created_at DESC);
+
+-- Consent to share a lead's details with a partner (attorney, clinic, etc.). Separate from contact_consent, which only
+-- covers CrashHelp calling/texting the person. Missing or false = sharing NOT allowed. Recorded by the owner in the
+-- dashboard with the exact words/method; the wording must be approved by counsel (LEGAL_REVIEW.md item 10).
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS partner_share_consent BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS partner_share_consent_at TIMESTAMPTZ;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS partner_share_consent_text TEXT;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS partner_share_consent_by TEXT;

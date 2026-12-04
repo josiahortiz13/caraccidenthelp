@@ -161,6 +161,16 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .res-BLOCKED,.res-FAILED{color:var(--red);font-weight:700}
 .kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:640px){.kpis.k5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #launchNumber .d{margin-top:6px}
+/* partners */
+.pt-row{cursor:pointer}.pt-row:hover td,.pt-row:focus td{background:var(--raise)}
+.pt-row td b{font:900 15px var(--sign)}
+.st-signed{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+.st-paused,.st-ended{color:var(--dim)}.st-agreement_sent,.st-in_talks{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.notice{border-left:3px solid var(--amber);padding-left:10px}
+.sheet details{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sheet summary{cursor:pointer;font:900 13px var(--sign);letter-spacing:.08em;text-transform:uppercase}
+.pt-form{display:grid;gap:10px;margin-top:10px}
+@media(max-width:600px){.hide-sm{display:none}[data-panel="partners"] .toolbar input,[data-panel="partners"] .toolbar select{max-width:none;flex:1 1 140px}}
 </style>
 </head>
 <body>
@@ -183,6 +193,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       <button role="tab" data-tab="leads" aria-selected="true">Leads</button>
       <button role="tab" data-tab="inbox">Inbox</button>
       <button role="tab" data-tab="calls">Calls</button>
+      <button role="tab" data-tab="partners">Partners</button>
       <button role="tab" data-tab="reports" class="owner-only">Reports</button>
       <button role="tab" data-tab="uploads">Crash Reports</button>
       <button role="tab" data-tab="radar">Radar</button>
@@ -225,6 +236,19 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     <div data-panel="calls" class="hidden">
       <div class="tablebox"><table><thead><tr><th>When</th><th>Direction</th><th>Who</th><th>Purpose</th><th>Result</th><th class="num">Length</th></tr></thead><tbody id="callsBody"></tbody></table></div>
       <p class="hint">Calls placed or received through the CrashHelp Twilio number. Calls made straight to a number that isn't on Twilio (like a personal cell) can't be tracked here; clicks on "Call now" are counted in Google Analytics and Meta as "click to call".</p>
+    </div>
+
+    <div data-panel="partners" class="hidden">
+      <p class="hint notice">Business contacts and referral records only. This dashboard never sends lead details to a partner: marking a referral "sent" only records that you shared it yourself. A referral needs <b>REFERRALS_ENABLED=true</b>, a <b>signed</b> agreement, and the person's contact consent <b>and</b> consent to share. No per-lead or per-case payments are tracked (Texas referral rules).</p>
+      <div class="toolbar">
+        <input id="ptSearch" placeholder="Search name, contact, county, case type" aria-label="Search partners">
+        <select id="ptKind" aria-label="Filter by type"><option value="">All types</option></select>
+        <select id="ptStatus" aria-label="Filter by agreement status"><option value="">Any agreement status</option></select>
+        <input id="ptCounty" placeholder="County" aria-label="Filter by county" style="max-width:160px">
+        <button class="btn red owner-only" id="ptAdd" type="button" style="flex:0 0 auto">+ Add partner</button>
+        <span class="chip" id="ptFlag"></span>
+      </div>
+      <div class="tablebox"><table><thead><tr><th>Partner</th><th>Type</th><th>Agreement</th><th class="hide-sm">Counties</th><th class="hide-sm">Contact</th><th class="num">Open referrals</th></tr></thead><tbody id="ptBody"></tbody></table></div>
     </div>
 
     <div data-panel="reports" class="hidden">
@@ -482,6 +506,8 @@ function eventText(e) {
     consumer_confirmation_skipped: `Confirmation not sent · ${pretty(d.reason)}`, backup_call_scheduled: `Backup call scheduled · ${d.delay_min} min`,
     inbound_call_missed: 'Missed inbound call', inbound_call_answered: `Inbound call answered · ${fmtDur(d.duration)}`, consent_received: 'Consent received by text',
     priority_changed: `Priority → ${d.to}${d.why ? ' (' + d.why + ')' : ''}`, follow_up_set: `Follow-up set · ${when(d.at)}${d.note ? ' · ' + d.note : ''}`, follow_up_cleared: 'Follow-up cleared', owner_keypress: `Owner pressed ${d.digits || 'nothing'}`, repeat_contact: 'Called or texted again',
+    share_consent_recorded: `Consent to share with a partner recorded: ${d.text || ''}`, share_consent_revoked: `Consent to share with a partner revoked${d.text ? ': ' + d.text : ''}`,
+    partner_referral: `Referral #${d.referral_id}${d.partner ? ' to ' + d.partner : ''} · ${d.from ? d.from + ' → ' : ''}${d.status}`,
   };
   return map[e.type] || pretty(e.type);
 }
@@ -508,6 +534,8 @@ async function openLead(id) {
     ${l.description ? `<div class="kv"><span>What happened</span>${esc(l.description)}</div>` : ''}
     <div class="sec">Add note</div>
     <form class="row" id="noteForm"><textarea id="noteText" rows="2" placeholder="What happened on the call?"></textarea><button class="btn" type="submit">Save note</button></form>
+    <div class="sec">Partner referrals</div>
+    <div id="leadRefs" class="hint">Loading…</div>
     <div class="sec">Timeline</div>
     <ul class="tl">${d.timeline.map((e) => `<li class="${GOOD.includes(e.type) ? 'good' : BAD.includes(e.type) ? 'bad' : e.type === 'note' ? 'note' : ''}"><time>${when(e.at)} · ${esc(e.actor)}</time>${esc(eventText(e))}</li>`).join('')}</ul>
     ${d.messages.length ? `<div class="sec">Texts</div><ul class="tl">${d.messages.map((m) => `<li class="${m.status === 'failed' || m.status === 'blocked' || m.status === 'undelivered' ? 'bad' : ''}"><time>${when(m.created_at)} · ${m.direction} · ${esc(pretty(m.purpose))} · ${esc(m.status)}${m.error ? ' · ' + esc(m.error) : ''}</time>${esc(m.kind === 'internal' ? '(team alert)' : m.body)}</li>`).join('')}</ul>` : ''}
@@ -516,6 +544,7 @@ async function openLead(id) {
   location.hash = id;
   $('#closeDrawer').onclick = closeDrawer;
   $('#noteForm').onsubmit = async (ev) => { ev.preventDefault(); const t = $('#noteText').value.trim(); if (!t) return; await act(id, 'note', t); };
+  loadLeadReferrals(l).catch((e) => { const el = $('#leadRefs'); if (el) el.textContent = e.message; });
 }
 function closeDrawer() { $('#drawer').classList.add('hidden'); openId = null; history.replaceState(null, '', location.pathname); }
 
@@ -809,12 +838,138 @@ async function loadRadar() {
 $('#rdPoll').onclick = async () => { try { const r = await apiAt('radar', 'poll-now', { method: 'POST' }); toast(r.ok ? `Feed OK · ${r.crashes} crashes · ${r.new} new` : 'Feed error: ' + r.error); loadRadar(); } catch (e) { toast(e.message); } };
 setInterval(() => { const b = document.querySelector('nav button[data-tab="radar"]'); if (b && b.getAttribute('aria-selected') === 'true') loadRadar().catch(() => {}); }, 60000);
 
+// ---------- Partners ----------
+// Partner CRM. Nothing here sends lead data anywhere; referral rows record what staff did by hand.
+let ptMeta = { kinds: [], statuses: [], referral_statuses: [], referrals_enabled: false, can_edit: false };
+const KIND_NAME = { law_firm: 'Law firm', medical: 'Medical', body_shop: 'Body shop', towing: 'Towing', other: 'Other' };
+const stChipP = (s) => `<span class="chip st-${esc(s)}">${esc(pretty(s))}</span>`;
+const joinL = (a) => (a || []).join(', ');
+async function loadPartners() {
+  const d = await api('partners', { params: { kind: $('#ptKind').value, status: $('#ptStatus').value, county: $('#ptCounty').value.trim(), search: $('#ptSearch').value.trim() } });
+  const first = !ptMeta.kinds.length;
+  ptMeta = d;
+  if (first) {
+    $('#ptKind').innerHTML += d.kinds.map((k) => `<option value="${esc(k)}">${esc(KIND_NAME[k] || k)}</option>`).join('');
+    $('#ptStatus').innerHTML += d.statuses.map((k) => `<option value="${esc(k)}">${esc(pretty(k))}</option>`).join('');
+  }
+  $('#ptFlag').textContent = d.referrals_enabled ? 'REFERRALS ON' : 'REFERRALS OFF'; $('#ptFlag').className = 'chip ' + (d.referrals_enabled ? 'ok' : 'warn');
+  $('#ptBody').innerHTML = d.partners.length ? d.partners.map((p) => `<tr class="pt-row" tabindex="0" data-partner="${esc(p.id)}"><td><b>${esc(p.name)}</b>${p.bar_number ? `<br><span class="hint">Bar ${esc(p.bar_number)}</span>` : ''}</td><td>${esc(KIND_NAME[p.kind] || p.kind)}</td><td>${stChipP(p.agreement_status)}</td><td class="hide-sm">${esc(joinL(p.counties) || '—')}</td><td class="hide-sm">${esc(p.contact_name || '')}${p.contact_phone ? '<br>' + esc(p.contact_phone) : ''}</td><td class="num">${p.open_referrals}${p.monthly_cap != null ? ` <span class="hint">(${p.referrals_this_month}/${p.monthly_cap} this month)</span>` : ''}</td></tr>`).join('')
+    : `<tr><td colspan="6">${$('#ptSearch').value || $('#ptKind').value || $('#ptStatus').value || $('#ptCounty').value ? 'No partners match these filters.' : 'No partners yet.'}</td></tr>`;
+}
+function partnerForm(p = {}) {
+  const f = (name, label, val, extra = '') => `<label>${label} <input name="${name}" value="${esc(val ?? '')}" ${extra}></label>`;
+  return `<form class="pt-form" id="ptForm">
+    <div class="row">${f('name', 'Name', p.name, 'required maxlength="160"')}<label>Type <select name="kind">${(ptMeta.kinds.length ? ptMeta.kinds : Object.keys(KIND_NAME)).map((k) => `<option value="${esc(k)}" ${p.kind === k ? 'selected' : ''}>${esc(KIND_NAME[k] || k)}</option>`).join('')}</select></label></div>
+    <div class="row">${f('contact_name', 'Contact name', p.contact_name)}${f('contact_phone', 'Contact phone', p.contact_phone, 'type="tel"')}</div>
+    <div class="row">${f('contact_email', 'Contact email', p.contact_email, 'type="email"')}${f('website', 'Website', p.website)}</div>
+    <div class="row">${f('bar_number', 'State Bar no. (law firms)', p.bar_number)}${f('monthly_cap', 'Monthly cap (referrals, count)', p.monthly_cap, 'type="number" min="0" step="1"')}</div>
+    ${f('counties', 'Counties served (comma-separated)', joinL(p.counties))}
+    <div class="row">${f('case_types', 'Case types', joinL(p.case_types))}${f('languages', 'Languages', joinL(p.languages))}</div>
+    ${f('agreement_doc_ref', 'Where the agreement is filed (text only)', p.agreement_doc_ref)}
+    <label>Notes <textarea name="notes" rows="3" maxlength="4000">${esc(p.notes || '')}</textarea></label>
+    <p class="hint" style="margin:0">No per-lead or per-case prices: Texas does not allow paying for attorney referrals outside the bar rules.</p>
+    <button class="btn red" type="submit">${p.id ? 'Save changes' : 'Add partner'}</button>
+  </form>`;
+}
+const formBody = (form) => Object.fromEntries(new FormData(form).entries());
+function newPartner() {
+  openId = 'partner:new';
+  $('#sheet').innerHTML = `<div class="row" style="align-items:center"><h2 style="flex:1 1 auto">Add partner</h2><button class="btn" id="closeDrawer">Close</button></div>
+    <p class="hint" style="margin:0">New partners start as a prospect. Mark the agreement signed from the partner's page once it is filed.</p>${partnerForm()}`;
+  $('#drawer').classList.remove('hidden');
+  $('#closeDrawer').onclick = closeDrawer;
+  $('#ptForm').onsubmit = async (ev) => {
+    ev.preventDefault();
+    try { const r = await api('partner-create', { method: 'POST', body: formBody(ev.target) }); toast('Partner added'); loadPartners().catch(() => {}); openPartner(r.partner.id); } catch (e) { toast(e.message); }
+  };
+}
+async function openPartner(id) {
+  openId = 'partner:' + id;
+  const d = await api('partner', { params: { id } });
+  const p = d.partner, own = me.role === 'owner';
+  const kv = [['Contact', p.contact_name], ['Phone', p.contact_phone], ['Email', p.contact_email], ['Website', p.website], ['State Bar no.', p.bar_number],
+    ['Counties', joinL(p.counties)], ['Case types', joinL(p.case_types)], ['Languages', joinL(p.languages)], ['Agreement signed', p.agreement_signed_at ? when(p.agreement_signed_at) : ''],
+    ['Agreement filed at', p.agreement_doc_ref], ['Monthly cap', p.monthly_cap != null ? p.monthly_cap + ' referrals' : 'none'], ['Added', when(p.created_at)]];
+  const refStatus = (r) => own ? `<select data-ref="${esc(r.id)}" aria-label="Referral status">${(ptMeta.referral_statuses.length ? ptMeta.referral_statuses : ['proposed', 'sent', 'accepted', 'declined', 'retained', 'closed']).map((s) => `<option ${s === r.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : esc(r.status);
+  $('#sheet').innerHTML = `
+    <div class="row" style="align-items:center"><h2 style="flex:1 1 auto">${esc(p.name)}</h2><button class="btn" id="closeDrawer">Close</button></div>
+    <div class="chips"><span class="chip">${esc(KIND_NAME[p.kind] || p.kind)}</span>${stChipP(p.agreement_status)}${p.agreement_status === 'signed' ? '' : '<span class="chip warn">NO REFERRALS UNTIL SIGNED</span>'}</div>
+    <div class="grid2">${kv.map(([k, v]) => `<div class="kv"><span>${k}</span>${esc(v || '—')}</div>`).join('')}</div>
+    ${p.notes ? `<div class="kv"><span>Notes</span>${esc(p.notes)}</div>` : ''}
+    ${own ? `<div class="sec">Agreement status</div>
+    <form class="row" id="ptStatusForm">
+      <label>Status <select name="status">${(ptMeta.statuses.length ? ptMeta.statuses : ['prospect', 'in_talks', 'agreement_sent', 'signed', 'paused', 'ended']).map((s) => `<option value="${esc(s)}" ${s === p.agreement_status ? 'selected' : ''}>${esc(pretty(s))}</option>`).join('')}</select></label>
+      <label>Agreement filed at <input name="agreement_doc_ref" value="${esc(p.agreement_doc_ref || '')}" placeholder="Needed to mark signed"></label>
+      <label>Note <input name="note" maxlength="500"></label>
+      <button class="btn" type="submit" style="flex:0 0 auto">Change status</button>
+    </form>
+    <details><summary>Edit details</summary>${partnerForm(p)}</details>` : ''}
+    <div class="sec">Log activity</div>
+    <form class="row" id="ptActForm"><label style="flex:0 1 140px">Type <select name="type"><option value="note">Note</option><option value="call">Call</option><option value="email">Email</option><option value="meeting">Meeting</option></select></label><textarea name="text" rows="2" placeholder="What happened?" aria-label="Activity" required></textarea><button class="btn" type="submit" style="flex:0 0 auto">Save</button></form>
+    <div class="sec">Referrals</div>
+    ${d.referrals.length ? `<div><div class="tablebox" style="margin:0"><table><thead><tr><th>Lead</th><th>Status</th><th class="hide-sm">Created</th><th>Shared</th></tr></thead><tbody>${d.referrals.map((r) => `<tr><td><a href="#${esc(r.lead_id)}" data-open="${esc(r.lead_id)}" style="color:var(--amber)">${esc(r.lead_id)}</a><br><span class="hint">${esc(r.crash_county || '')} ${esc(r.lead_status || '')}</span></td><td>${refStatus(r)}</td><td class="hide-sm">${esc(when(r.created_at))}<br><span class="hint">${esc(r.actor)}</span></td><td>${r.sent_at ? esc(when(r.sent_at)) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : '<p class="hint" style="margin:0">No referrals. Create one from a lead\'s page.</p>'}
+    <div class="sec">Activity</div>
+    <ul class="tl">${d.activity.map((a) => `<li class="${a.type === 'status_change' ? 'good' : a.type === 'referral' ? 'note' : ''}"><time>${when(a.at)} · ${esc(a.actor)} · ${esc(pretty(a.type))}</time>${esc(a.text || '')}</li>`).join('') || '<li>No activity yet.</li>'}</ul>`;
+  $('#drawer').classList.remove('hidden');
+  $('#closeDrawer').onclick = closeDrawer;
+  const reload = () => { loadPartners().catch(() => {}); return openPartner(id); };
+  $('#ptActForm').onsubmit = async (ev) => { ev.preventDefault(); try { await api('partner-activity', { method: 'POST', body: { partner_id: p.id, ...formBody(ev.target) } }); toast('Saved'); reload(); } catch (e) { toast(e.message); } };
+  if (own) {
+    $('#ptStatusForm').onsubmit = async (ev) => { ev.preventDefault(); try { await api('partner-status', { method: 'POST', body: { id: p.id, ...formBody(ev.target) } }); toast('Status changed'); reload(); } catch (e) { toast(e.message); } };
+    $('#ptForm').onsubmit = async (ev) => { ev.preventDefault(); try { await api('partner-update', { method: 'POST', body: { id: p.id, ...formBody(ev.target) } }); toast('Saved'); reload(); } catch (e) { toast(e.message); } };
+    $('#sheet').querySelectorAll('select[data-ref]').forEach((s) => s.onchange = async () => {
+      const notes = s.value === 'sent' ? prompt('How did you share it? (e.g. "Called Pat at the firm with name and phone")') : '';
+      if (notes === null) return reload();
+      try { await api('referral-status', { method: 'POST', body: { id: Number(s.dataset.ref), status: s.value, notes } }); toast('Referral → ' + s.value); } catch (e) { toast(e.message); }
+      reload();
+    });
+  }
+}
+async function loadLeadReferrals(l) {
+  const el = $('#leadRefs'); if (!el) return;
+  const own = me.role === 'owner';
+  const [r, signed] = await Promise.all([api('referrals', { params: { lead_id: l.lead_id } }), own ? api('partners', { params: { status: 'signed' } }) : Promise.resolve({ partners: [] })]);
+  if (openId !== l.lead_id || !$('#leadRefs')) return;
+  const share = l.partner_share_consent;
+  const gates = [[r.referrals_enabled, 'Referrals switched on (REFERRALS_ENABLED)'], [l.contact_consent, 'Contact consent'], [share, 'Consent to share with a partner']];
+  el.className = '';
+  el.innerHTML = `<div class="chips">${gates.map(([ok, t]) => `<span class="chip ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '✗'} ${esc(t)}</span>`).join('')}</div>
+    ${l.partner_share_consent_text ? `<p class="hint" style="margin:6px 0 0">Share consent: ${esc(l.partner_share_consent_text)} — ${esc(l.partner_share_consent_by || '')} ${esc(when(l.partner_share_consent_at))}</p>` : ''}
+    ${r.referrals.length ? `<ul class="tl" style="margin-top:10px">${r.referrals.map((x) => `<li class="note"><time>${when(x.created_at)} · ${esc(x.actor)}</time><a href="#" data-partner="${esc(x.partner_id)}" style="color:var(--amber)">${esc(x.partner_name)}</a> · ${esc(x.status)}${x.sent_at ? ' · shared ' + esc(when(x.sent_at)) : ''}</li>`).join('')}</ul>` : '<p class="hint" style="margin:6px 0 0">No referrals for this lead.</p>'}
+    ${own ? `<div class="row" style="margin-top:10px">${share ? '<button class="btn" type="button" id="shareRevoke">Revoke share consent</button>' : `<button class="btn" type="button" id="shareRecord" ${l.contact_consent ? '' : 'disabled'}>Record share consent</button>`}</div>
+    <form class="row" id="refForm" style="margin-top:10px"><label>Signed partner <select name="partner_id" required>${signed.partners.length ? signed.partners.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(KIND_NAME[p.kind] || p.kind)})</option>`).join('') : '<option value="">No signed partners</option>'}</select></label>
+      <label>Note <input name="notes" maxlength="1000"></label>
+      <button class="btn" type="submit" style="flex:0 0 auto" ${r.referrals_enabled && l.contact_consent && share && signed.partners.length ? '' : 'disabled'}>Record referral</button></form>
+    <p class="hint" style="margin:6px 0 0">Recording a referral does not send anything. Share the details yourself, then mark it "sent" on the partner's page.</p>` : ''}`;
+  if (!own) return;
+  const again = () => openLead(l.lead_id);
+  const rec = $('#shareRecord'), rev = $('#shareRevoke');
+  if (rec) rec.onclick = async () => {
+    const text = prompt('What exactly did the person agree to, how and when? (e.g. "Verbal on call 12/4 3:10pm: OK to share my name, phone and crash details with Example Law")');
+    if (!text) return; try { await api('share-consent', { method: 'POST', body: { lead_id: l.lead_id, consent: true, text } }); toast('Share consent recorded'); again(); } catch (e) { toast(e.message); }
+  };
+  if (rev) rev.onclick = async () => {
+    const text = prompt('Why is consent revoked? (optional)'); if (text === null) return;
+    try { await api('share-consent', { method: 'POST', body: { lead_id: l.lead_id, consent: false, text } }); toast('Share consent revoked'); again(); } catch (e) { toast(e.message); }
+  };
+  $('#refForm').onsubmit = async (ev) => {
+    ev.preventDefault(); const b = formBody(ev.target);
+    try { await api('referral-create', { method: 'POST', body: { lead_id: l.lead_id, partner_id: Number(b.partner_id), notes: b.notes } }); toast('Referral recorded (nothing was sent)'); again(); } catch (e) { toast(e.message); }
+  };
+}
+document.addEventListener('click', (e) => { const r = e.target.closest('[data-partner]'); if (r) { e.preventDefault(); openPartner(r.dataset.partner).catch((err) => toast(err.message)); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.partner) openPartner(e.target.dataset.partner).catch((err) => toast(err.message)); });
+$('#ptAdd').onclick = () => newPartner();
+$('#ptSearch').oninput = () => { clearTimeout(window._ps); window._ps = setTimeout(() => loadPartners().catch((e) => toast(e.message)), 250); };
+$('#ptCounty').oninput = () => { clearTimeout(window._pc); window._pc = setTimeout(() => loadPartners().catch((e) => toast(e.message)), 250); };
+['#ptKind', '#ptStatus'].forEach((s) => { $(s).onchange = () => loadPartners().catch((e) => toast(e.message)); });
+
 // ---------- Boot ----------
 document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
   document.querySelectorAll('nav button').forEach((x) => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== b.dataset.tab));
   if (b.dataset.tab === 'status') { loadStatus(); loadTestNumbers(); } if (b.dataset.tab === 'settings') loadSettings();
-  if (b.dataset.tab === 'inbox') loadInbox(); if (b.dataset.tab === 'calls') loadCalls(); if (b.dataset.tab === 'reports') loadReport(); if (b.dataset.tab === 'launch') loadLaunch().catch((e) => toast(e.message));
+  if (b.dataset.tab === 'inbox') loadInbox(); if (b.dataset.tab === 'calls') loadCalls(); if (b.dataset.tab === 'partners') loadPartners().catch((e) => toast(e.message)); if (b.dataset.tab === 'reports') loadReport(); if (b.dataset.tab === 'launch') loadLaunch().catch((e) => toast(e.message));
   if (b.dataset.tab === 'uploads') loadUploads().catch((e) => toast(e.message)); if (b.dataset.tab === 'radar') loadRadar().catch((e) => toast(e.message));
 });
 $('#search').oninput = () => { clearTimeout(window._s); window._s = setTimeout(loadLeads, 250); };
