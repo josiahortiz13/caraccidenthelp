@@ -348,7 +348,7 @@ footer p{margin:0 0 8px}
       const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error || L().eGen);
-      try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, r.lead_id ? { eventID: r.lead_id } : undefined); } catch (x) {}
+      try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, (r.event_id || r.lead_id) ? { eventID: r.event_id || r.lead_id } : undefined); } catch (x) {}
       submitted = { ref: r.lead_id || '', how: payload.preferred_contact };
       renderDone(); scrollCard();
     } catch (ex) {

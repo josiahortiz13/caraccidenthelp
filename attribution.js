@@ -3,6 +3,8 @@
  * 2) Adds them to every POST /api/lead from any page (no per-form changes needed).
  * 3) Keeps any lead the server could not accept and resends it later.
  * 4) Fires call-click and form conversions to GA4, Meta Pixel and (once IDs are set) Google Ads.
+ * 5) Gives every lead POST an event_id. The server sends it to the Meta Conversions API and echoes it back
+ *    as `event_id`; the page fires the browser Pixel Lead with that same ID, so Meta counts the lead once.
  */
 (function () {
   // Google Ads: fill these in from Google Ads → Goals → Conversions → (action) → Tag setup. Leave blank to skip.
@@ -32,6 +34,12 @@
   }
   window.CHX_ADS_CONVERSION = adsConversion;
 
+  // Deduplication ID shared by the browser Pixel and the server-side Conversions API event.
+  function newEventId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+
   // Every lead POST carries attribution, whichever page or form sent it.
   var origFetch = window.fetch;
   if (origFetch) {
@@ -41,6 +49,7 @@
         if (/\/api\/lead(\?|$)/.test(u) && opts && opts.method === 'POST' && typeof opts.body === 'string') {
           var body = JSON.parse(opts.body);
           KEYS.concat(['landing_page', 'referrer']).forEach(function (k) { if (!body[k] && attr[k]) body[k] = attr[k]; });
+          if (!body.event_id) body.event_id = newEventId(); // kept on queued retries, so a resend reuses it
           opts = Object.assign({}, opts, { body: JSON.stringify(body) });
           return origFetch.call(window, url, opts).then(function (res) {
             if (res.status >= 500) queueLead(body);

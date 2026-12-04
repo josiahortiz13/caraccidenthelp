@@ -813,7 +813,7 @@ function submitLead(data, successEl, btn, btnOriginal){
   .then(function(j){
     // One conversion per saved lead: the lead ID is the event ID, so Meta/GA count it once.
     var id = j && j.lead_id;
-    if(window.fbq) fbq('track', 'Lead', {content_name: data.source || 'form'}, id ? {eventID: id} : undefined);
+    if(window.fbq) fbq('track', 'Lead', {content_name: data.source || 'form'}, (j && j.event_id) || id ? {eventID: (j && j.event_id) || id} : undefined);
     if(window.gtag) gtag('event','conversion',{send_to:'G-RGZP7959W8',transaction_id:id||undefined});
     setTimeout(function(){ window.location.href = '/thank-you'; }, 900); // let the pixel/GA beacons finish before leaving
   })
