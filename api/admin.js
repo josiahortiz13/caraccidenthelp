@@ -13,7 +13,7 @@ const launch = require('../lib/launch');
 const { sendJson, clientIp, clean, maskPhone, normalizePhone } = require('../lib/util');
 const log = require('../lib/log');
 
-const READ_ACTIONS = ['me', 'leads', 'lead', 'metrics', 'status', 'settings', 'env-check', 'twilio-check', 'test-numbers', 'inbox', 'thread', 'calls', 'audit-log', 'report', 'ledger', 'launch'];
+const READ_ACTIONS = ['me', 'conversions', 'leads', 'lead', 'metrics', 'status', 'settings', 'env-check', 'twilio-check', 'test-numbers', 'inbox', 'thread', 'calls', 'audit-log', 'report', 'ledger', 'launch'];
 
 // Views: all (default), urgent, callbacks, missed (missed inbound calls), followup.
 // Order: open + not yet contacted first, then URGENT → HIGH → NORMAL → LOW, then oldest waiting first.
@@ -94,7 +94,9 @@ async function metrics(test = false) {
   const sources = await db.query(`SELECT coalesce(nullif(utm_source,''), source, 'direct') AS source, coalesce(nullif(utm_campaign,''),'—') AS campaign,
       count(*)::int AS leads,
       count(*) FILTER (WHERE first_contact_at IS NOT NULL)::int AS contacted,
-      count(*) FILTER (WHERE lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED'))::int AS qualified
+      count(*) FILTER (WHERE (qualified_at IS NOT NULL OR lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED')))::int AS qualified,
+      count(*) FILTER (WHERE appointment_at IS NOT NULL)::int AS appointments,
+      count(*) FILTER (WHERE referred_at IS NOT NULL OR lead_status = 'REFERRED')::int AS referred
     FROM leads WHERE duplicate_of IS NULL AND is_test = $1 AND created_at >= now() - interval '30 days'
     GROUP BY 1,2 ORDER BY leads DESC LIMIT 12`, [test]);
   const notTest = `(lead_id IS NULL OR lead_id IN (SELECT lead_id FROM leads WHERE is_test = ${test ? 'true' : 'false'}))`;
@@ -107,6 +109,8 @@ async function metrics(test = false) {
       (SELECT count(*)::int FROM crm_queue WHERE done = false AND attempts >= 8) AS crm_gave_up`);
   return { counts, times, target_min: target, sources: sources.rows, activity };
 }
+
+const QUAL_SQL = `(qualified_at IS NOT NULL OR lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED'))`;
 
 function monthStart(m) {
   const ok = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(m || ''));
@@ -122,11 +126,15 @@ async function monthlyReport(m) {
   const range = [month];
   const span = `created_at >= ($1::date AT TIME ZONE 'America/Chicago') AND created_at < (($1::date + interval '1 month') AT TIME ZONE 'America/Chicago')`;
   const base = `FROM leads WHERE ${span} AND duplicate_of IS NULL AND is_test = false AND source NOT ILIKE 'partner%'`;
-  const QUAL = `lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED')`;
+  const QUAL = `(qualified_at IS NOT NULL OR lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED'))`;
   const VALID = `(coalesce(phone,'') <> '' OR coalesce(email,'') <> '') AND lead_status NOT IN ('NOT QUALIFIED','DUPLICATE')`;
   const t = await db.one(`SELECT count(*)::int AS inquiries,
       count(*) FILTER (WHERE ${VALID})::int AS valid,
       count(*) FILTER (WHERE ${QUAL})::int AS qualified,
+      count(*) FILTER (WHERE first_contact_at IS NOT NULL)::int AS contacted,
+      count(*) FILTER (WHERE appointment_at IS NOT NULL)::int AS appointments,
+      count(*) FILTER (WHERE referred_at IS NOT NULL OR lead_status = 'REFERRED')::int AS referred,
+      round(avg(EXTRACT(EPOCH FROM (qualified_at - created_at))) FILTER (WHERE ${QUAL}))::int AS avg_to_qualified_sec,
       count(*) FILTER (WHERE callback_requested)::int AS callbacks_requested,
       count(*) FILTER (WHERE callback_requested AND first_contact_at IS NOT NULL)::int AS callbacks_completed,
       count(*) FILTER (WHERE source = 'inbound_call')::int AS inbound_calls,
@@ -135,7 +143,9 @@ async function monthlyReport(m) {
       round(avg(EXTRACT(EPOCH FROM (first_contact_at - created_at))) FILTER (WHERE callback_requested))::int AS avg_callback_sec
     ${base}`, range);
   const bySource = (await db.query(`SELECT ${CHANNEL_SQL} AS channel, coalesce(nullif(utm_source,''), source, 'direct') AS source, coalesce(nullif(utm_campaign,''),'—') AS campaign,
-      count(*)::int AS inquiries, count(*) FILTER (WHERE ${QUAL})::int AS qualified
+      count(*)::int AS inquiries, count(*) FILTER (WHERE first_contact_at IS NOT NULL)::int AS contacted,
+      count(*) FILTER (WHERE ${QUAL})::int AS qualified, count(*) FILTER (WHERE appointment_at IS NOT NULL)::int AS appointments,
+      count(*) FILTER (WHERE referred_at IS NOT NULL OR lead_status = 'REFERRED')::int AS referred
     ${base} GROUP BY 1,2,3 ORDER BY inquiries DESC LIMIT 30`, range)).rows;
   const ledger = (await db.query(`SELECT kind, channel, sum(amount)::float AS total FROM ledger WHERE month = $1 GROUP BY 1,2`, [month])).rows;
   const sum = (kind, ch) => ledger.filter((r) => r.kind === kind && (!ch || r.channel === ch)).reduce((a, r) => a + r.total, 0);
@@ -264,6 +274,16 @@ module.exports = async (req, res) => {
       case 'report': {
         if (user.role !== 'owner') return sendJson(res, 403, { error: 'Owner only' });
         return sendJson(res, 200, await monthlyReport(q.month));
+      }
+      // Qualified leads with their click IDs and no personal data, for a manual offline-conversion upload to
+      // Google/Meta. Nothing is sent from here; the owner decides whether and when to upload.
+      case 'conversions': {
+        if (user.role !== 'owner') return sendJson(res, 403, { error: 'Owner only' });
+        const r = await db.query(`SELECT lead_id, qualified_at, referred_at, gclid, fbclid, utm_source, utm_campaign, landing_page FROM leads
+          WHERE ${QUAL_SQL} AND duplicate_of IS NULL AND is_test = false AND source NOT ILIKE 'partner%'
+            AND (coalesce(gclid,'') <> '' OR coalesce(fbclid,'') <> '') AND coalesce(qualified_at, updated_at) >= $1::date
+          ORDER BY qualified_at DESC LIMIT 500`, [monthStart(q.month)]);
+        return sendJson(res, 200, { note: 'Click IDs only, no names or phone numbers. Not uploaded anywhere.', rows: r.rows });
       }
       case 'ledger': {
         if (user.role !== 'owner') return sendJson(res, 403, { error: 'Owner only' });

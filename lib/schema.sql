@@ -64,6 +64,10 @@ ALTER TABLE leads ADD COLUMN IF NOT EXISTS crm_callback_task_done BOOLEAN NOT NU
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS crm_followup_task_id TEXT;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS crm_followup_task_at TIMESTAMPTZ;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS crm_dnd_synced BOOLEAN NOT NULL DEFAULT false;
+-- TCPA consent proof, captured server-side when the consent box is checked.
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_ip TEXT;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_page_url TEXT;
 CREATE INDEX IF NOT EXISTS leads_phone_idx   ON leads (phone);
 CREATE INDEX IF NOT EXISTS leads_email_idx   ON leads (lower(email));
 CREATE INDEX IF NOT EXISTS leads_status_idx  ON leads (lead_status);
@@ -255,3 +259,11 @@ CREATE TABLE IF NOT EXISTS radar_events (
   source_status_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS radar_events_incident_idx ON radar_events (source, incident_id);
+
+-- S20 conversion tracking: first time a lead reached each stage. Sticky, so closing a lead later does not erase the conversion.
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS qualified_at TIMESTAMPTZ;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS referred_at TIMESTAMPTZ;
+UPDATE leads l SET qualified_at = COALESCE(l.qualified_at, (SELECT min(e.at) FROM events e WHERE e.lead_id = l.lead_id AND e.type = 'status_changed' AND e.detail->>'to' IN ('QUALIFIED','APPOINTMENT SET','REFERRED')))
+  WHERE l.qualified_at IS NULL AND l.lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED');
+UPDATE leads SET qualified_at = COALESCE(updated_at, created_at) WHERE qualified_at IS NULL AND lead_status IN ('QUALIFIED','APPOINTMENT SET','REFERRED');
+UPDATE leads SET referred_at = COALESCE(updated_at, created_at) WHERE referred_at IS NULL AND lead_status = 'REFERRED';
