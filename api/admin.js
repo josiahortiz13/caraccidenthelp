@@ -10,10 +10,11 @@ const escalation = require('../lib/escalation');
 const email = require('../lib/email');
 const staging = require('../lib/staging');
 const launch = require('../lib/launch');
+const partners = require('../lib/partners');
 const { sendJson, clientIp, clean, maskPhone, normalizePhone } = require('../lib/util');
 const log = require('../lib/log');
 
-const READ_ACTIONS = ['me', 'conversions', 'leads', 'lead', 'metrics', 'status', 'settings', 'env-check', 'twilio-check', 'test-numbers', 'inbox', 'thread', 'calls', 'audit-log', 'report', 'ledger', 'launch'];
+const READ_ACTIONS = ['me', 'conversions', 'leads', 'lead', 'metrics', 'status', 'settings', 'env-check', 'twilio-check', 'test-numbers', 'inbox', 'thread', 'calls', 'audit-log', 'report', 'ledger', 'launch', 'partners', 'partner', 'referrals'];
 
 // Views: all (default), urgent, callbacks, missed (missed inbound calls), followup.
 // Order: open + not yet contacted first, then URGENT → HIGH → NORMAL → LOW, then oldest waiting first.
@@ -490,9 +491,36 @@ module.exports = async (req, res) => {
         return sendJson(res, 200, { ok: true, suite: await launch.recordTests(body.suite, body.items, user.name) });
       }
 
+      // ---- Partner CRM (lib/partners.js). Reads: any signed-in user. Changes to partners, agreements, share consent
+      // and referrals: owner only. Activity notes: any signed-in user. Every write and every referral view is audited.
+      // Referral writes pass the gates in lib/partners.js (REFERRALS_ENABLED, signed agreement, consent). Nothing here
+      // sends lead data to anyone: a referral marked 'sent' records that staff shared it manually.
+      case 'partners':
+        return sendJson(res, 200, { partners: await partners.listPartners(q), kinds: partners.KINDS, statuses: partners.STATUSES,
+          referral_statuses: partners.REFERRAL_STATUSES, referrals_enabled: partners.referralsEnabled(), can_edit: user.role === 'owner' });
+      case 'partner': return sendJson(res, 200, await partners.partnerDetail(q.id, user.name));
+      case 'referrals':
+        return sendJson(res, 200, { referrals: await partners.listReferrals({ lead_id: q.lead_id, partner_id: q.partner_id }, user.name), referrals_enabled: partners.referralsEnabled() });
+      case 'partner-activity': return sendJson(res, 200, await partners.addActivity(body.partner_id, body.type, body.text, user.name));
+      case 'partner-create':
+      case 'partner-update':
+      case 'partner-status':
+      case 'referral-create':
+      case 'referral-status':
+      case 'share-consent': {
+        if (user.role !== 'owner') return sendJson(res, 403, { error: 'Owner only' });
+        if (a === 'partner-create') return sendJson(res, 200, { ok: true, partner: await partners.createPartner(body, user.name) });
+        if (a === 'partner-update') return sendJson(res, 200, { ok: true, partner: await partners.updatePartner(body.id, body, user.name) });
+        if (a === 'partner-status') return sendJson(res, 200, { ok: true, partner: await partners.setStatus(body.id, body, user.name) });
+        if (a === 'referral-create') return sendJson(res, 200, { ok: true, referral: await partners.createReferral(body, user.name) });
+        if (a === 'referral-status') return sendJson(res, 200, await partners.setReferralStatus(body, user.name));
+        return sendJson(res, 200, await partners.setShareConsent(body, user.name));
+      }
+
       default: return sendJson(res, 404, { error: 'Unknown action' });
     }
   } catch (e) {
+    if (e instanceof partners.GateError) return sendJson(res, e.httpStatus, { error: e.message, code: e.code });
     log.error('admin action failed', e, { action: a });
     return sendJson(res, 500, { error: e.message });
   }

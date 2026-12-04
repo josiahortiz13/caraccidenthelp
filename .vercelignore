@@ -9,3 +9,5 @@ test/
 *.py
 .env.example
 STAGING.md
+docs/PARTNERS.md
+scripts/
