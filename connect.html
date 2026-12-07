@@ -115,25 +115,10 @@ footer p{margin:0 0 8px}
         <span><h2>Call now</h2><p>(346) 860-1929 · available 24/7</p></span>
         <span class="go" aria-hidden="true">→</span>
       </a>
-      <button class="choice" type="button" data-choice="callback" aria-controls="callback">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb81c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-        <span><h2>Request a callback</h2><p>Leave your name and number. We call you back as soon as possible.</p></span>
-        <span class="go" aria-hidden="true">→</span>
-      </button>
-      <button class="choice" type="button" data-choice="quiz" aria-controls="quiz">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb81c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg></span>
-        <span><h2>Quick accident quiz</h2><p>5 quick taps, about 60 seconds. Then request help.</p></span>
-        <span class="go" aria-hidden="true">→</span>
-      </button>
     </div>
-    <div class="trust"><span>Free to talk</span><span>Confidential</span><span>Se habla español</span></div>
-  </section>
-
-  <!-- CALLBACK -->
-  <section id="callback" class="panel" hidden aria-labelledby="cb-h">
-    <button class="back" type="button" data-back>← All options</button>
-    <h2 id="cb-h">Request a callback</h2>
-    <p class="sub">We'll call you back as soon as possible.</p>
+    <div id="callback" class="panel" aria-labelledby="cb-h">
+      <h2 id="cb-h">Request a callback</h2>
+      <p class="sub">Leave your name and number. We call you back as soon as possible.</p>
     <form id="cbForm" novalidate>
       <input class="hp" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="f"><span>Your name</span><input type="text" name="name" autocomplete="name" required></label>
@@ -146,6 +131,15 @@ footer p{margin:0 0 8px}
       <button class="btn red" type="submit">Call me back</button>
       <p class="fine">By requesting a callback you're asking us to call you about this request. See our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>.</p>
     </form>
+    </div>
+    <div class="choices">
+      <button class="choice" type="button" data-choice="quiz" aria-controls="quiz">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb81c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg></span>
+        <span><h2>Quick accident quiz</h2><p>5 quick taps, about 60 seconds. Then request help.</p></span>
+        <span class="go" aria-hidden="true">→</span>
+      </button>
+    </div>
+    <div class="trust"><span>Free to talk</span><span>Confidential</span><span>Se habla español</span></div>
   </section>
 
   <!-- QUIZ -->
@@ -180,7 +174,7 @@ footer p{margin:0 0 8px}
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const track = (name, data) => { try { window.gtag && gtag('event', name, data || {}); } catch (e) {} try { window.fbq && fbq('trackCustom', name, data || {}); } catch (e) {} };
-  const screens = { chooser: $('#chooser'), callback: $('#callback'), quiz: $('#quiz'), done: $('#done') };
+  const screens = { chooser: $('#chooser'), quiz: $('#quiz'), done: $('#done') };
   function show(name) {
     Object.entries(screens).forEach(([k, el]) => { el.hidden = k !== name; });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -192,7 +186,6 @@ footer p{margin:0 0 8px}
 
   document.querySelectorAll('[data-choice]').forEach((el) => el.addEventListener('click', () => {
     const c = el.dataset.choice; track('express_choice', { choice: c });
-    if (c === 'callback') show('callback');
     if (c === 'quiz') { qi = 0; answers = {}; renderQ(); show('quiz'); track('quiz_start'); }
   }));
   document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => show('chooser')));
@@ -204,6 +197,8 @@ footer p{margin:0 0 8px}
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error || 'Something went wrong. Please call (346) 860-1929.');
       try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, { eventID: r.lead_id }); } catch (e) {}
+      try { window.gtag && gtag('event', 'conversion', { send_to: 'G-RGZP7959W8', transaction_id: r.lead_id || undefined }); } catch (e) {}
+      try { window.gtag && gtag('event', 'generate_lead', { lead_source: payload.source || 'connect' }); } catch (e) {}
       $('#doneRef').textContent = r.lead_id ? 'Reference ' + r.lead_id : '';
       $('#doneMsg').textContent = payload.callback_window && payload.callback_window !== 'asap'
         ? `Got it. Someone will call you this ${payload.callback_window} (Houston time), or at the next available ${payload.callback_window}.`
