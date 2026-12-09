@@ -67,7 +67,10 @@ article ul,article ol{padding-left:22px}article li{margin:6px 0}
 .more{display:grid;gap:10px;margin-top:10px}
 .more a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;font-weight:600}
 .sources{font-size:13.5px;color:var(--dim)}.sources a{color:var(--dim)}
-
+.rf{display:block;margin:0 0 12px}.rf span{display:block;font-weight:700;font-size:14px;margin-bottom:5px;color:var(--text)}
+.rf input{width:100%;box-sizing:border-box;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#0d0c0d;color:var(--text);font:16px inherit}
+.rc{display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:13.5px;color:var(--dim);margin:0 0 14px;line-height:1.5}.rc input{width:22px;height:22px;accent-color:var(--red);margin-top:1px}
+.rerr{color:#ff6b6b;font-weight:700;min-height:1px;margin:0 0 10px}button.btn{border:0;cursor:pointer}
 </style>
 <script src="/attribution.js"></script>
 </head>
@@ -100,10 +103,23 @@ article ul,article ol{padding-left:22px}article li{margin:6px 0}
 <p>It usually takes from a few days to about two weeks. Officers have up to 10 days to submit the report to TxDOT, and it has to be processed after that.</p>
 <h3 style="font-size:19px;margin:18px 0 4px">Where do I get a Houston police crash report?</h3>
 <p>Most Texas crash reports, including many written by Houston-area agencies, can be bought online through TxDOT's Crash Records Information System (CRIS). You can also ask the agency that responded.</p>
-<section class="cta">
-<h2>Want to talk it through?</h2>
-<p>We're a free referral service, not a law firm. We'll listen, answer general questions, and if you want, connect you with an attorney who can review your situation. No outcome is promised.</p>
-<div class="btns"><a class="btn" href="tel:+13468601929" data-cta="call">Call (346) 860-1929</a><a class="btn alt" href="/connect" data-cta="connect">Request a callback</a></div>
+<section class="cta" id="help">
+<h2>Need help getting it?</h2>
+<p>Tell us about the crash and someone from CrashHelp TX will call and walk you through finding and ordering your report. It's free. We're a referral service, not a law firm, and we don't charge you or order the report for you.</p>
+<p><b style="color:var(--text)">We only talk about an attorney if you ask.</b> Check the box below if you'd also like a free review by a Texas injury attorney.</p>
+<form id="rhForm" novalidate>
+<input class="hp" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<label class="rf"><span>Your name</span><input type="text" name="name" autocomplete="name" required></label>
+<label class="rf"><span>Phone</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="(555) 555-5555" required></label>
+<label class="rf"><span>Crash date (if you know it)</span><input type="date" name="crash_date"></label>
+<label class="rf"><span>City or county</span><input type="text" name="crash_city" placeholder="e.g. Houston, Harris County"></label>
+<label class="rf"><span>Who came to the scene? (optional)</span><input type="text" name="agency" placeholder="e.g. HPD, Sheriff, DPS, not sure"></label>
+<label class="rc"><input type="checkbox" name="wants_attorney"><span>I'd also like a free review by a Texas injury attorney.</span></label>
+<label class="rc"><input type="checkbox" name="contact_consent"><span data-consent>I agree that CrashHelp TX and the attorneys or professionals it refers me to may contact me about this request by call or text at the number I entered, including by automated means. Consent is not required to get help; you can call us instead. Message and data rates may apply. Reply STOP to opt out.</span></label>
+<p class="rerr" role="alert"></p>
+<div class="btns"><button type="submit" class="btn">Help me get my report</button><a class="btn alt" href="tel:+13468601929" data-cta="call">Or call (346) 860-1929</a></div>
+</form>
+<div id="rhDone" hidden><h3 style="margin:6px 0">Got it.</h3><p>Keep your phone nearby. Someone will call you to help you find your report. <span id="rhRef"></span></p></div>
 </section>
 <h2>More guides</h2>
 <div class="more"><a href="/houston-car-accident-checklist">Houston car accident checklist →</a>
@@ -123,6 +139,36 @@ document.querySelectorAll('[data-cta]').forEach(function (el) {
     try { window.fbq && fbq('trackCustom', 'GuideCTA', d); } catch (e) {}
   });
 });
+</script>
+<script>
+(function () {
+  var f = document.getElementById('rhForm'); if (!f) return;
+  var err = f.querySelector('.rerr'), btn = f.querySelector('button[type=submit]');
+  var consentText = f.querySelector('[data-consent]').textContent.trim();
+  f.addEventListener('input', function () { err.textContent = ''; });
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var d = Object.fromEntries(new FormData(f)), digits = String(d.phone || '').replace(/\D/g, '');
+    if (!String(d.name || '').trim()) return (err.textContent = 'Enter your name.');
+    if (!(digits.length === 10 || (digits.length === 11 && digits[0] === '1'))) return (err.textContent = 'Enter a 10-digit phone number.');
+    var consent = f.contact_consent.checked, lawyer = f.wants_attorney.checked;
+    var desc = (lawyer ? 'CRASH REPORT HELP + wants a free attorney review.' : 'CRASH REPORT HELP ONLY. Did not ask for an attorney. Help with the report; do not pitch an attorney.')
+      + (d.agency && d.agency.trim() ? ' Agency: ' + d.agency.trim().slice(0, 100) + '.' : '');
+    var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      var res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        name: d.name.trim(), phone: d.phone, company_website: d.company_website, crash_date: d.crash_date || '', crash_city: (d.crash_city || '').trim(), city: (d.crash_city || '').trim(),
+        preferred_contact: 'call', callback_requested: true, callback_window: 'asap', contact_consent: consent, consent_text: consent ? consentText : '',
+        source: lawyer ? 'report-help-attorney' : 'report-help', description: desc, desc: desc }) });
+      var r = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(r.error || 'Something went wrong. Please call (346) 860-1929.');
+      try { window.fbq && fbq('track', 'Lead', { content_name: 'report-help' }, { eventID: r.event_id || r.lead_id }); } catch (x) {}
+      try { window.gtag && gtag('event', 'generate_lead', { lead_source: 'report-help' }); } catch (x) {}
+      document.getElementById('rhRef').textContent = r.lead_id ? 'Reference ' + r.lead_id : '';
+      f.hidden = true; document.getElementById('rhDone').hidden = false;
+    } catch (ex) { err.textContent = ex.message; btn.disabled = false; btn.textContent = label; }
+  });
+})();
 </script>
 <script>/* call-tap tracking: counts taps on the phone number as a Contact (no personal data) */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
