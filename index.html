@@ -650,7 +650,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 .rx-links a:hover{color:#fff}
 .rx-nav-cta{display:flex;align-items:center;gap:14px}
 .rx-nav-cta .t{font-size:14px;font-weight:700;color:#ddd}
-.rx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:15px;border:0;cursor:pointer;transition:transform .15s,background .15s}
+.rx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;white-space:nowrap;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:15px;border:0;cursor:pointer;transition:transform .15s,background .15s}
 .rx-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
 .rx-btn.ghost{background:transparent;border:1px solid #333;color:#eee}
 .rx-btn.ghost:hover{border-color:#555;background:#111}
@@ -757,6 +757,7 @@ a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
   .rx-sec{padding:64px 0}
 }
 @media(max-width:560px){
+  .rx-nav .rx-btn{min-height:40px;padding:0 14px;font-size:14px}.rx-nav .logo{font-size:20px}
   .rx-grid,.rx-stats{grid-template-columns:1fr}
   .rx-time li{grid-template-columns:1fr;gap:4px}
   .rx-hero{padding-top:44px}
