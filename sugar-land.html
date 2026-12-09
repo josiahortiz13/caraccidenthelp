@@ -580,6 +580,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 .hero .hero-note{color:#bdbdbd}
 @media(prefers-reduced-motion:reduce){.hero-video video{display:none}.hero-video{background:url(/media/crash-hero-poster.jpg) center/cover}}
 </style>
+<link rel="stylesheet" href="/funnel.css"/>
 </head>
 <body>
 
@@ -639,17 +640,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
         <div class="trust-pill">Sugar Land TX</div>
         <div class="trust-pill">24/7</div>
       </div>
-      <form class="hero-mini-form" onsubmit="handleMiniSubmit(event)">
-        <div class="mini-row">
-          <input type="text" id="h-name"  placeholder="Your Name *" required/>
-          <input type="tel"  id="h-phone" placeholder="Phone Number *" required/>
-        </div>
-        <button type="submit" class="mini-submit">🚀 Get My Free Case Review →</button>
-        <div class="mini-or">or</div>
-        <a href="tel:+13468601929" class="mini-call">📞 Call — (346) 860-1929</a>
-        <p class="hero-note">100% free &amp; confidential · No upfront fees</p>
-        <div class="mini-success" id="mini-success">✅ A specialist will call you shortly. Fastest: <a href="tel:+13468601929" style="color:var(--red)">(346) 860-1929</a></div>
-      </form>
+      <div data-chx-quiz data-lang="en" data-source="city-quiz" data-area="Sugar Land"></div>
     </div>
 
     <!-- RIGHT -->
@@ -789,9 +780,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 </div>
 
 <!-- STICKY CALL BAR (mobile) -->
-<div class="sticky-call">
-  <a href="tel:+13468601929">📞 Free Case Review — Call (346) 860-1929</a>
-</div>
+<a class="chx-sticky" href="tel:+13468601929" data-call="sticky">📞 Call 24/7 · (346) 860-1929</a>
 
 <script>
 /* ── PARTICLES ── */
@@ -855,24 +844,13 @@ function submitLead(data, successEl, btn, btnOriginal){
   .then(function(j){
     // One conversion per saved lead: the lead ID is the event ID, so Meta/GA count it once.
     var id = j && j.lead_id;
-    if(window.fbq) fbq('track', 'Lead', {content_name: data.source || 'form'}, id ? {eventID: id} : undefined);
+    if(window.fbq) fbq('track', 'Lead', {content_name: data.source || 'form'}, (j && j.event_id) || id ? {eventID: (j && j.event_id) || id} : undefined);
     if(window.gtag) gtag('event','conversion',{send_to:'G-RGZP7959W8',transaction_id:id||undefined});
     setTimeout(function(){ window.location.href = '/thank-you'; }, 900); // let the pixel/GA beacons finish before leaving
   })
   .catch(function(){
     if(btn){ btn.textContent = '⚠️ Error — Try Calling Us'; btn.disabled = false; btn.style.background='#333'; }
   });
-}
-
-/* ── HERO MINI FORM ── */
-function handleMiniSubmit(e){
-  e.preventDefault();
-  submitLead(
-    { name: document.getElementById('h-name').value, phone: document.getElementById('h-phone').value, source: 'hero-mini', city: 'Sugar Land' },
-    null,
-    e.target.querySelector('.mini-submit'),
-    '🚀 Get My Free Case Review Now →'
-  );
 }
 
 /* ── MAIN FORM ── */
@@ -961,9 +939,8 @@ document.querySelectorAll('.stat-item').forEach(function(el){ counterObs.observe
 <style>
 @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,.6)}50%{box-shadow:0 0 0 8px rgba(255,68,68,0)}}
 </style>
-<script>/* call-tap tracking: counts taps on the phone number as a Contact (no personal data) */
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
-try{window.fbq&&fbq('track','Contact',{content_name:'call_tap',page:location.pathname});}catch(x){}
-try{window.gtag&&gtag('event','call_tap',{page:location.pathname});}catch(x){}},true);</script>
+<script src="/funnel.js" defer></script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

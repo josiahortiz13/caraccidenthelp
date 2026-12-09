@@ -199,7 +199,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--dim);font
       const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error || 'Something went wrong. Please call us.');
-      try { window.fbq && fbq('track', 'Lead', {}, { eventID: r.lead_id }); } catch {}
+      try { window.fbq && fbq('track', 'Lead', {}, { eventID: r.event_id || r.lead_id }); } catch {}
       f.innerHTML = `<div class="done-card"><h3 style="font-size:30px;text-transform:uppercase">Request received.</h3><p style="color:var(--dim);max-width:36ch;margin:0">${d.contact_consent ? "You'll get a confirmation text. " : ''}Someone will review your request and follow up shortly. Keep your photos, insurance info and report details handy.</p><a class="btn red" href="tel:+13468601929">Call now instead</a></div>`;
     } catch (ex) { err.textContent = ex.message; next.disabled = false; next.textContent = 'Send my request'; }
   };
@@ -210,5 +210,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--dim);font
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
 try{window.fbq&&fbq('track','Contact',{content_name:'call_tap',page:location.pathname});}catch(x){}
 try{window.gtag&&gtag('event','call_tap',{page:location.pathname});}catch(x){}},true);</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

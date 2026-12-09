@@ -637,6 +637,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 .hero .hero-note{color:#bdbdbd}
 @media(prefers-reduced-motion:reduce){.hero-video video{display:none}.hero-video{background:url(/media/crash-hero-poster.jpg) center/cover}}
 </style>
+<link rel="stylesheet" href="/funnel.css"/>
 <style id="rx-layout">
 /* runads-style layout */
 .rx{--line:#1d1d1d;--soft:#141414;font-family:'Inter',sans-serif}
@@ -649,7 +650,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 .rx-links a:hover{color:#fff}
 .rx-nav-cta{display:flex;align-items:center;gap:14px}
 .rx-nav-cta .t{font-size:14px;font-weight:700;color:#ddd}
-.rx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:15px;border:0;cursor:pointer;transition:transform .15s,background .15s}
+.rx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;white-space:nowrap;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:15px;border:0;cursor:pointer;transition:transform .15s,background .15s}
 .rx-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
 .rx-btn.ghost{background:transparent;border:1px solid #333;color:#eee}
 .rx-btn.ghost:hover{border-color:#555;background:#111}
@@ -756,6 +757,7 @@ a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
   .rx-sec{padding:64px 0}
 }
 @media(max-width:560px){
+  .rx-nav .rx-btn{min-height:40px;padding:0 14px;font-size:14px}.rx-nav .logo{font-size:20px}
   .rx-grid,.rx-stats{grid-template-columns:1fr}
   .rx-time li{grid-template-columns:1fr;gap:4px}
   .rx-hero{padding-top:44px}
@@ -794,15 +796,7 @@ a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
         <li><span class="n">2</span><span class="tx">A specialist calls you back</span><span class="rx-tag live">Free</span></li>
         <li><span class="n">3</span><span class="tx">Get connected with a Texas attorney</span><span class="rx-tag wait">If it's a fit</span></li>
       </ol>
-      <form class="hero-mini-form" onsubmit="handleMiniSubmit(event)">
-        <div class="mini-row">
-          <input type="text"  id="h-name"  placeholder="Your name *" required autocomplete="name"/>
-          <input type="tel"   id="h-phone" placeholder="Phone number *" required autocomplete="tel"/>
-        </div>
-        <button type="submit" class="mini-submit">Get my free case review →</button>
-        <p class="hero-note">100% free and confidential · No upfront fees</p>
-        <div class="mini-success" id="mini-success">✅ A specialist will call you shortly. Fastest: <a href="tel:+13468601929" style="color:var(--red)">(346) 860-1929</a></div>
-      </form>
+      <div data-chx-quiz data-lang="en" data-source="home-quiz"></div>
     </div>
   </div>
 </section>
@@ -1039,9 +1033,7 @@ a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
 </div>
 
 <!-- STICKY CALL BAR (mobile) -->
-<div class="sticky-call">
-  <a href="tel:+13468601929">📞 Free Case Review — Call (346) 860-1929</a>
-</div>
+<a class="chx-sticky" href="tel:+13468601929" data-call="sticky">📞 Call 24/7 · (346) 860-1929</a>
 
 <script>
 /* ── PARTICLES ── */
@@ -1105,24 +1097,13 @@ function submitLead(data, successEl, btn, btnOriginal){
   .then(function(j){
     // One conversion per saved lead: the lead ID is the event ID, so Meta/GA count it once.
     var id = j && j.lead_id;
-    if(window.fbq) fbq('track', 'Lead', {content_name: data.source || 'form'}, id ? {eventID: id} : undefined);
+    if(window.fbq) fbq('track', 'Lead', {content_name: data.source || 'form'}, (j && j.event_id) || id ? {eventID: (j && j.event_id) || id} : undefined);
     if(window.gtag) gtag('event','conversion',{send_to:'G-RGZP7959W8',value:1,currency:'USD',transaction_id:id||undefined});
     setTimeout(function(){ window.location.href = '/thank-you.html'; }, 900); // let the pixel/GA beacons finish before leaving
   })
   .catch(function(){
     if(btn){ btn.textContent = '⚠️ Error — Try Calling Us'; btn.disabled = false; btn.style.background='#333'; }
   });
-}
-
-/* ── HERO MINI FORM ── */
-function handleMiniSubmit(e){
-  e.preventDefault();
-  submitLead(
-    { name: document.getElementById('h-name').value, phone: document.getElementById('h-phone').value, source: 'hero-mini' },
-    document.getElementById('mini-success'),
-    e.target.querySelector('.mini-submit'),
-    '🚀 Get My Free Case Review Now →'
-  );
 }
 
 /* ── MAIN FORM ── */
@@ -1207,9 +1188,8 @@ var counterObs = new IntersectionObserver(function(entries){
 document.querySelectorAll('.stat-item').forEach(function(el){ counterObs.observe(el); });
 
 </script>
-<script>/* call-tap tracking: counts taps on the phone number as a Contact (no personal data) */
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
-try{window.fbq&&fbq('track','Contact',{content_name:'call_tap',page:location.pathname});}catch(x){}
-try{window.gtag&&gtag('event','call_tap',{page:location.pathname});}catch(x){}},true);</script>
+<script src="/funnel.js" defer></script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

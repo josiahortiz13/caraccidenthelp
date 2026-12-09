@@ -348,7 +348,7 @@ footer p{margin:0 0 8px}
       const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error || L().eGen);
-      try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, r.lead_id ? { eventID: r.lead_id } : undefined); } catch (x) {}
+      try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, (r.event_id || r.lead_id) ? { eventID: r.event_id || r.lead_id } : undefined); } catch (x) {}
       submitted = { ref: r.lead_id || '', how: payload.preferred_contact };
       renderDone(); scrollCard();
     } catch (ex) {
@@ -376,5 +376,7 @@ footer p{margin:0 0 8px}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
 try{window.fbq&&fbq('track','Contact',{content_name:'call_tap',page:location.pathname});}catch(x){}
 try{window.gtag&&gtag('event','call_tap',{page:location.pathname});}catch(x){}},true);</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
