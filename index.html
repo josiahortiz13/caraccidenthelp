@@ -637,126 +637,202 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 .hero .hero-note{color:#bdbdbd}
 @media(prefers-reduced-motion:reduce){.hero-video video{display:none}.hero-video{background:url(/media/crash-hero-poster.jpg) center/cover}}
 </style>
+<style id="rx-layout">
+/* runads-style layout */
+.rx{--line:#1d1d1d;--soft:#141414;font-family:'Inter',sans-serif}
+.rx h1,.rx h2,.rx h3{font-family:'Inter',sans-serif;letter-spacing:-.02em}
+.rx em{font-style:italic;color:var(--red);font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:0}
+.rx-nav{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;background:rgba(8,8,8,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.rx-nav .logo{font-size:24px}
+.rx-nav .logo span{color:var(--red)}
+.rx-links{display:flex;gap:22px;font-size:14px;font-weight:600;color:#bbb}
+.rx-links a:hover{color:#fff}
+.rx-nav-cta{display:flex;align-items:center;gap:14px}
+.rx-nav-cta .t{font-size:14px;font-weight:700;color:#ddd}
+.rx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:15px;border:0;cursor:pointer;transition:transform .15s,background .15s}
+.rx-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
+.rx-btn.ghost{background:transparent;border:1px solid #333;color:#eee}
+.rx-btn.ghost:hover{border-color:#555;background:#111}
+.rx-wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.rx-sec{padding:88px 0}
+.rx-sec.alt{background:#0b0b0b;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rx-head{text-align:center;max-width:720px;margin:0 auto 44px}
+.rx-kicker{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+.rx-head h2{font-size:clamp(30px,4.6vw,48px);line-height:1.08;font-weight:800}
+.rx-head p{color:#9a9a9a;font-size:17px;margin-top:14px}
+/* hero */
+.rx-hero{position:relative;padding:70px 0 40px;overflow:hidden}
+.rx-hero::before{content:"";position:absolute;inset:-20% -10% auto;height:620px;background:radial-gradient(ellipse at 50% 0,rgba(224,48,48,.20),transparent 60%);pointer-events:none}
+.rx-hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.rx-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid #2a2a2a;border-radius:999px;font-size:13px;font-weight:600;color:#cfcfcf;background:#101010}
+.rx-pill b{background:var(--red);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;letter-spacing:.06em}
+.rx-hero h1{font-size:clamp(40px,6.4vw,72px);line-height:1.02;font-weight:900;margin:18px 0 18px}
+.rx-hero .sub{font-size:18px;color:#b5b5b5;max-width:540px}
+.rx-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.rx-note{font-size:13px;color:#8a8a8a;margin-top:14px}
+.rx-checks{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;font-size:13px;color:#bdbdbd;font-weight:600}
+.rx-checks span::before{content:"✓ ";color:var(--red);font-weight:900}
+/* case card mockup */
+.rx-card{background:linear-gradient(180deg,#121212,#0c0c0c);border:1px solid #232323;border-radius:20px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(224,48,48,.06)}
+.rx-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.rx-card-top .ttl{font-weight:800;font-size:15px}
+.rx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-right:6px;box-shadow:0 0 0 4px rgba(46,204,113,.15)}
+.rx-prog{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.rx-prog li{display:flex;align-items:center;gap:12px;background:#0f0f0f;border:1px solid #1f1f1f;border-radius:12px;padding:12px}
+.rx-prog .n{width:26px;height:26px;border-radius:8px;background:#1b1b1b;display:grid;place-items:center;font-size:12px;font-weight:800;color:#bbb;flex:none}
+.rx-prog .tx{flex:1;font-size:14px;font-weight:600}
+.rx-tag{font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.rx-tag.you{background:rgba(224,48,48,.14);color:#ff6b6b}
+.rx-tag.wait{background:#1c1c1c;color:#9a9a9a}
+.rx-tag.live{background:rgba(46,204,113,.12);color:#2ecc71}
+.rx .hero-mini-form{margin-top:0;max-width:none}
+/* marquee */
+.rx-marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;background:#0a0a0a}
+.rx-marquee p{text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#777;font-weight:700;margin-bottom:12px}
+.rx-track{display:flex;gap:12px;width:max-content;animation:rxscroll 38s linear infinite}
+.rx-track span{white-space:nowrap;border:1px solid #242424;background:#101010;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:#cfcfcf}
+@keyframes rxscroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.rx-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}}
+/* steps */
+.rx-steps{display:grid;gap:16px;max-width:900px;margin:0 auto}
+.rx-step{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;background:#0e0e0e;border:1px solid var(--line);border-radius:18px;padding:24px}
+.rx-step .num{font-size:13px;font-weight:900;color:var(--red);letter-spacing:.1em}
+.rx-step h3{font-size:22px;font-weight:800;margin:6px 0 8px}
+.rx-step p{color:#9d9d9d;font-size:15px}
+.rx-step ul{margin:10px 0 0;padding-left:18px;color:#bdbdbd;font-size:14px}
+.rx-ui{background:#121212;border:1px solid #232323;border-radius:14px;padding:14px;font-size:14px}
+.rx-ui .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #1e1e1e}
+.rx-ui .row:first-child{border-top:0}
+.rx-ui .muted{color:#888}
+/* chat */
+.rx-chat{max-width:560px;margin:0 auto;background:#0e0e0e;border:1px solid var(--line);border-radius:20px;padding:18px}
+.rx-chat-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#999;margin-bottom:12px}
+.rx-chat-top .ch{display:flex;gap:8px}
+.rx-chat-top .ch span{border:1px solid #2a2a2a;border-radius:999px;padding:3px 10px;font-weight:700;color:#ccc}
+.rx-msg{max-width:82%;padding:12px 14px;border-radius:16px;font-size:15px;margin:8px 0;line-height:1.45}
+.rx-msg.me{margin-left:auto;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+.rx-msg.them{background:#1a1a1a;color:#e6e6e6;border-bottom-left-radius:4px}
+.rx-small{font-size:12px;color:#6f6f6f;text-align:center;margin-top:12px}
+/* timeline */
+.rx-time{max-width:760px;margin:0 auto;list-style:none;padding:0;counter-reset:t}
+.rx-time li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.rx-time .when{font-weight:900;color:var(--red);font-size:14px}
+.rx-time b{display:block;font-size:17px;margin-bottom:2px}
+.rx-time span{color:#9d9d9d;font-size:15px}
+/* stats */
+.rx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:900px;margin:0 auto;text-align:center}
+.rx-stats div{padding:26px 10px;border:1px solid var(--line);border-radius:18px;background:#0e0e0e}
+.rx-stats b{display:block;font-size:clamp(36px,5vw,56px);font-weight:900;letter-spacing:-.02em}
+.rx-stats span{color:#9a9a9a;font-size:14px}
+/* features */
+.rx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rx-feat{display:block;background:#0e0e0e;border:1px solid var(--line);border-radius:18px;padding:22px;transition:border-color .15s,transform .15s}
+a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
+.rx-feat .ic{font-size:26px}
+.rx-feat h3{font-size:18px;font-weight:800;margin:10px 0 6px}
+.rx-feat p{color:#9d9d9d;font-size:14px}
+.rx-feat .go{display:inline-block;margin-top:10px;color:var(--red);font-weight:700;font-size:14px}
+/* split */
+.rx-split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rx-split > div{background:#0e0e0e;border:1px solid var(--line);border-radius:18px;padding:28px}
+.rx-split h3{font-size:24px;font-weight:800;margin:8px 0 10px}
+.rx-split p{color:#a3a3a3}
+/* final cta */
+.rx-final{text-align:center}
+.rx-final h2{font-size:clamp(34px,5vw,56px);font-weight:900;line-height:1.05}
+.rx .lead-form{max-width:520px;margin:28px auto 0}
+/* footer */
+.rx-foot{border-top:1px solid var(--line);padding:56px 0 110px;background:#060606;text-align:left}
+.rx-foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
+.rx-foot h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#777;margin-bottom:12px}
+.rx-foot a{display:block;color:#bdbdbd;font-size:14px;padding:4px 0}
+.rx-foot a:hover{color:#fff}
+.rx-foot .legal{margin-top:34px;font-size:12px;color:#5f5f5f;line-height:1.6}
+@media(max-width:900px){
+  .rx-links{display:none}.rx-nav-cta .t{display:none}
+  .rx-hero-grid,.rx-step,.rx-split{grid-template-columns:1fr}
+  .rx-grid{grid-template-columns:1fr 1fr}
+  .rx-foot-grid{grid-template-columns:1fr 1fr}
+  .rx-sec{padding:64px 0}
+}
+@media(max-width:560px){
+  .rx-grid,.rx-stats{grid-template-columns:1fr}
+  .rx-time li{grid-template-columns:1fr;gap:4px}
+  .rx-hero{padding-top:44px}
+}
+</style>
+
 </head>
 <body>
 
+<div class="rx">
 <!-- NAV -->
-<nav>
-  <div class="logo">CrashHelp<span>TX</span></div>
-  <a href="tel:+13468601929" class="nav-call">📞 Free Case Review</a>
+<nav class="rx-nav">
+  <a href="/" class="logo" aria-label="CrashHelpTX home">CrashHelp<span>TX</span></a>
+  <div class="rx-links"><a href="#how">How it works</a><a href="#first-72">First 72 hours</a><a href="#help">What you get</a><a href="#faq">FAQ</a><a href="/es">Español</a></div>
+  <div class="rx-nav-cta"><a class="t" href="tel:+13468601929">(346) 860-1929</a><a class="rx-btn" href="#form-section">Free case review</a></div>
 </nav>
 
-<!-- TRUST BAR -->
-<div class="trust-bar">
-  <div class="trust-bar-item">🔒 <span>SSL Secured</span></div>
-  <div class="trust-bar-item">⚖️ <span>Texas Attorney Referrals</span></div>
-  <div class="trust-bar-item">💯 <span>Free Consultation</span></div>
-  <div class="trust-bar-item">🛡️ <span>No Upfront Fees</span></div>
-</div>
-
-<!-- URGENCY TICKER -->
-<div class="urgency-ticker">
-  <div class="urgency-inner">
-    <span class="urgency-item">⚠️ Texas has a 2-YEAR statute of limitations — don't wait</span>
-    <span class="urgency-item">💰 No upfront fees to talk</span>
-    <span class="urgency-item">📞 Free case review — available 24/7</span>
-    <span class="urgency-item">✅ Serving all of Texas</span>
-    <span class="urgency-item">⚠️ Texas has a 2-YEAR statute of limitations — don't wait</span>
-    <span class="urgency-item">💰 No upfront fees to talk</span>
-    <span class="urgency-item">📞 Free case review — available 24/7</span>
-    <span class="urgency-item">✅ Serving all of Texas</span>
-  </div>
-</div>
-
 <!-- HERO -->
-<section class="hero">
-  <div class="hero-video" aria-hidden="true">
-    <img src="/media/crash-hero-poster.jpg" alt="" fetchpriority="high" decoding="async" width="1280" height="720"/>
-  </div>
-  <div class="hero-orb hero-orb-1"></div>
-  <div class="hero-orb hero-orb-2"></div>
-  <div class="hero-particles" id="hero-particles"></div>
-
-  <div class="hero-inner">
-    <!-- LEFT -->
-    <div class="hero-left">
-      <div class="hero-badge"><div class="badge-dot"></div> Texas Accident Referral — Free & Confidential</div>
-      <h1>
-        <span class="white">Injured in a</span><br/>
-        <span class="gradient" id="typewriter-text">Texas Crash?</span>
-      </h1>
-      <div class="typewriter-wrap"><span id="accident-type">Rear-End Collision</span><span class="typewriter-cursor"></span></div>
-      <p class="hero-sub">Insurance companies have lawyers. <strong>So should you.</strong> Get connected with a licensed Texas injury attorney — <strong>free, no upfront fees.</strong></p>
-      <div class="trust-row">
-        <div class="trust-pill">No Upfront Fees</div>
-        <div class="trust-pill">Free Review</div>
-        <div class="trust-pill">Texas Only</div>
-        <div class="trust-pill">24/7</div>
+<section class="rx-hero">
+  <div class="rx-wrap rx-hero-grid">
+    <div>
+      <span class="rx-pill"><b>24/7</b> Texas car accident help · Se habla español</span>
+      <h1>Hit by another driver? Get <em>real</em> answers, free.</h1>
+      <p class="sub">The other driver's insurance company has people working for them. Talk to someone on your side first. We connect you with a licensed Texas injury attorney, with no upfront fees.</p>
+      <div class="rx-ctas">
+        <a class="rx-btn" href="#form-section">Start my free review →</a>
+        <a class="rx-btn ghost" href="tel:+13468601929">📞 Call (346) 860-1929</a>
       </div>
+      <p class="rx-note">Free to talk · No upfront fees · Referral service, not a law firm</p>
+      <div class="rx-checks"><span>Takes 2 minutes</span><span>Confidential</span><span>All of Texas</span></div>
+    </div>
+    <div class="rx-card" aria-label="Your free case review">
+      <div class="rx-card-top"><span class="ttl">Your free case review</span><span style="font-size:12px;color:#9a9a9a"><span class="rx-dot"></span>Open 24/7</span></div>
+      <ol class="rx-prog">
+        <li><span class="n">1</span><span class="tx">Tell us what happened</span><span class="rx-tag you">You · 2 min</span></li>
+        <li><span class="n">2</span><span class="tx">A specialist calls you back</span><span class="rx-tag live">Free</span></li>
+        <li><span class="n">3</span><span class="tx">Get connected with a Texas attorney</span><span class="rx-tag wait">If it's a fit</span></li>
+      </ol>
       <form class="hero-mini-form" onsubmit="handleMiniSubmit(event)">
         <div class="mini-row">
-          <input type="text" id="h-name"  placeholder="Your Name *" required/>
-          <input type="tel"  id="h-phone" placeholder="Phone Number *" required/>
+          <input type="text"  id="h-name"  placeholder="Your name *" required autocomplete="name"/>
+          <input type="tel"   id="h-phone" placeholder="Phone number *" required autocomplete="tel"/>
         </div>
-        <button type="submit" class="mini-submit">🚀 Get My Free Case Review →</button>
-        <div class="mini-or">or</div>
-        <a href="tel:+13468601929" class="mini-call">📞 Call — (346) 860-1929</a>
-        <p class="hero-note">100% free & confidential · No upfront fees</p>
+        <button type="submit" class="mini-submit">Get my free case review →</button>
+        <p class="hero-note">100% free and confidential · No upfront fees</p>
         <div class="mini-success" id="mini-success">✅ A specialist will call you shortly. Fastest: <a href="tel:+13468601929" style="color:var(--red)">(346) 860-1929</a></div>
       </form>
-    </div>
-
-    <!-- RIGHT -->
-    <div class="hero-right">
-      <div class="hero-right-card">
-        <div class="card-label">CrashHelp TX · Texas</div>
-        <div class="card-title">Free Help.<br/>Real Answers.</div>
-        <div class="card-stat">
-          <div class="card-stat-icon">⚡</div>
-          <div>
-            <div class="card-stat-num">$0</div>
-            <div class="card-stat-label">Upfront Cost — No Upfront Fees</div>
-          </div>
-        </div>
-        <div class="card-stat">
-          <div class="card-stat-icon">📞</div>
-          <div>
-            <div class="card-stat-num">24/7</div>
-            <div class="card-stat-label">Available — Call Anytime</div>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </section>
 
-<!-- STATS BAR -->
-<div class="stats-bar">
-  <div class="stats-inner">
-    <div class="stat-item fade-up"><div class="stat-num" data-static="24/7">24/7</div><div class="stat-label">Free Case Review</div></div>
-    <div class="stat-item fade-up"><div class="stat-num" data-static="$0">$0</div><div class="stat-label">Upfront to Talk</div></div>
-    <div class="stat-item fade-up"><div class="stat-num" data-static="2 YRS">2 YRS</div><div class="stat-label">Texas Filing Deadline</div></div>
-    <div class="stat-item fade-up"><div class="stat-num" data-static="ES">ES</div><div class="stat-label">Se Habla Español</div></div>
+<!-- CRASH TYPES MARQUEE -->
+<div class="rx-marquee" aria-label="Crashes we help with">
+  <p>We help after every kind of Texas crash</p>
+  <div class="rx-track">
+    <span>Rear-end</span><span>T-bone</span><span>18-wheeler</span><span>Uber / Lyft</span><span>Motorcycle</span><span>Hit and run</span><span>Uninsured driver</span><span>Pedestrian</span><span>Drunk driver</span><span>Highway pileup</span><span>Left-turn crash</span><span>Work truck</span>
+    <span aria-hidden="true">Rear-end</span><span aria-hidden="true">T-bone</span><span aria-hidden="true">18-wheeler</span><span aria-hidden="true">Uber / Lyft</span><span aria-hidden="true">Motorcycle</span><span aria-hidden="true">Hit and run</span><span aria-hidden="true">Uninsured driver</span><span aria-hidden="true">Pedestrian</span><span aria-hidden="true">Drunk driver</span><span aria-hidden="true">Highway pileup</span><span aria-hidden="true">Left-turn crash</span><span aria-hidden="true">Work truck</span>
   </div>
 </div>
 
 <!-- VIDEO -->
-<section class="video-section" id="video" aria-labelledby="video-title">
-  <p class="sec-label">Watch · Under 20 seconds</p>
-  <h2 class="sec-title" id="video-title">A crash changes<br/>everything.</h2>
-  <p class="sec-sub">Available 24/7 to help you find the right attorney.</p>
-  <div class="vid-wrap" id="vid-wrap">
-    <video id="chx-video" controls playsinline preload="metadata" poster="/media/crashhelptx-ad-16x9-v6.jpg" aria-describedby="video-desc">
-      <source src="/media/crashhelptx-ad-16x9-v6.mp4" type="video/mp4"/>
-      <source src="/media/crashhelptx-ad-16x9-v6.webm" type="video/webm"/>
-    </video>
+<section class="rx-sec video-section" id="video" aria-labelledby="video-title">
+  <div class="rx-wrap">
+    <div class="rx-head"><span class="rx-kicker">Watch · Under 20 seconds</span><h2 id="video-title">A crash changes <em>everything.</em></h2><p>Available 24/7 to help you find the right attorney.</p></div>
+    <div class="vid-wrap" id="vid-wrap">
+      <video id="chx-video" controls playsinline preload="metadata" poster="/media/crashhelptx-ad-16x9-v6.jpg" aria-describedby="video-desc">
+        <source src="/media/crashhelptx-ad-16x9-v6.mp4" type="video/mp4"/>
+        <source src="/media/crashhelptx-ad-16x9-v6.webm" type="video/webm"/>
+      </video>
+    </div>
+    <p class="vid-desc" id="video-desc">Dramatized in-car footage of a crash. On-screen text: "Just another drive home." "It only takes one second." "Everything changes." "Hit by another driver in Texas?" "You may be owed money for your crash. Finding out is free." Then the CrashHelp TX end card: "We point you in the right direction." Call free 24/7, (346) 860-1929, crashhelptx.com, se habla español. Referral service, not a law firm. No outcome promised. No spoken words.</p>
+    <div class="vid-cta">
+      <a href="/quiz" class="btn-call" data-vcta="quiz">Just crashed? Take the 60-second check →</a>
+      <a href="/houston-car-accident-checklist" class="btn-scroll" data-vcta="checklist">Read the after-a-crash checklist</a>
+    </div>
+    <p class="vid-fine">CrashHelp TX is a referral service, not a law firm. No outcome is promised.</p>
   </div>
-  <p class="vid-desc" id="video-desc">Dramatized in-car footage of a crash. On-screen text: "Just another drive home." "It only takes one second." "Everything changes." "Hit by another driver in Texas?" "You may be owed money for your crash. Finding out is free." Then the CrashHelp TX end card: "We point you in the right direction." Call free 24/7, (346) 860-1929, crashhelptx.com, se habla español. Referral service, not a law firm. No outcome promised. No spoken words.</p>
-  <div class="vid-cta">
-    <a href="/quiz" class="btn-call" data-vcta="quiz">Just crashed? Take the 60-second check →</a>
-    <a href="/houston-car-accident-checklist" class="btn-scroll" data-vcta="checklist">Read the after-a-crash checklist</a>
-  </div>
-  <p class="vid-fine">CrashHelp TX is a referral service, not a law firm. No outcome is promised.</p>
 </section>
 <script>
 (function () {
@@ -782,67 +858,92 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 })();
 </script>
 
-<!-- WHY SECTION -->
-<section class="section">
-  <p class="sec-label">Why Act Now</p>
-  <h2 class="sec-title">You Deserve<br/>Compensation</h2>
-  <p class="sec-sub">The other driver's insurance company has lawyers. You need someone in your corner.</p>
-  <div class="why-grid">
-    <div class="why-card fade-up">
-      <div class="why-icon">🏥</div>
-      <h3>Medical Bills</h3>
-      <p>Hospital visits, treatment, physical therapy. An attorney can tell you whether crash-related medical costs may be part of a claim.</p>
-    </div>
-    <div class="why-card fade-up">
-      <div class="why-icon">💰</div>
-      <h3>Lost Wages</h3>
-      <p>Missed work because of your injuries? Lost income may be part of a claim. An attorney can review it with you.</p>
-    </div>
-    <div class="why-card fade-up">
-      <div class="why-icon">⚖️</div>
-      <h3>No Upfront Fees</h3>
-      <p>Injury attorneys usually work on contingency: nothing upfront, and their fee comes from a recovery if there is one. The attorney explains the exact terms.</p>
-    </div>
-    <div class="why-card fade-up">
-      <div class="why-icon">⚡</div>
-      <h3>Fast Response</h3>
-      <p>We connect you with a specialist immediately. The faster you act, the stronger your case.</p>
-    </div>
-  </div>
-</section>
-
 <!-- HOW IT WORKS -->
-<section class="steps-section">
-  <p class="sec-label">Simple Process</p>
-  <h2 class="sec-title">3 Steps to<br/>Get Help</h2>
-  <p style="text-align:center;color:var(--muted);font-size:15px;max-width:440px;margin:0 auto 52px">We make it easy. You focus on healing — we handle everything else.</p>
-  <div class="steps-grid">
-    <div class="step fade-up">
-      <div class="step-num">STEP 01</div>
-      <div class="step-icon">📞</div>
-      <h3>Call or Submit</h3>
-      <p>Call us directly or fill out the form. Takes less than 2 minutes and it's completely free.</p>
-    </div>
-    <div class="step fade-up">
-      <div class="step-num">STEP 02</div>
-      <div class="step-icon">🤝</div>
-      <h3>Free Review</h3>
-      <p>A specialist reviews your case at no cost and explains your options.</p>
-    </div>
-    <div class="step fade-up">
-      <div class="step-num">STEP 03</div>
-      <div class="step-icon">💵</div>
-      <h3>Get Connected</h3>
-      <p>If your situation is a fit, we connect you with a licensed Texas attorney who can explain your options.</p>
+<section class="rx-sec alt" id="how">
+  <div class="rx-wrap">
+    <div class="rx-head"><span class="rx-kicker">How it works</span><h2>You focus on healing. We point you to the <em>right</em> help.</h2></div>
+    <div class="rx-steps">
+      <div class="rx-step fade-up"><div><div class="num">01 · YOU</div><h3>Tell us what happened</h3><p>Call, text or fill out the form. It takes about 2 minutes.</p><ul><li>Where and when the crash happened</li><li>Whether anyone was hurt</li><li>Best number to reach you</li></ul></div>
+        <div class="rx-ui"><div class="row"><span>Crash type</span><b>Rear-end</b></div><div class="row"><span>Where</span><b>Houston</b></div><div class="row"><span>Hurt?</span><b>Neck and back</b></div><div class="row"><span class="muted">Sent</span><span class="rx-tag live">Received</span></div></div></div>
+      <div class="rx-step fade-up"><div><div class="num">02</div><h3>Free case review</h3><p>A specialist calls you back, listens, and explains your options in plain English. No cost, no pressure.</p></div>
+        <div class="rx-ui"><div class="row"><span>Cost to you</span><b>$0</b></div><div class="row"><span>Language</span><b>English or Español</b></div><div class="row"><span>Hours</span><b>24/7</b></div></div></div>
+      <div class="rx-step fade-up"><div><div class="num">03</div><h3>Get connected</h3><p>If your situation is a fit, we connect you with a licensed Texas personal injury attorney who can explain your options.</p></div>
+        <div class="rx-ui"><div class="row"><span>Attorney</span><b>Licensed in Texas</b></div><div class="row"><span>Upfront fees</span><b>None</b></div><div class="row"><span class="muted">Status</span><span class="rx-tag wait">If it's a fit</span></div></div></div>
+      <div class="rx-step fade-up"><div><div class="num">04</div><h3>The attorney takes it from there</h3><p>Injury attorneys usually work on contingency: nothing upfront, and their fee comes from a recovery if there is one. The attorney explains the exact terms.</p></div>
+        <div class="rx-ui"><div class="row"><span>Medical bills</span><span class="muted">Reviewed</span></div><div class="row"><span>Lost wages</span><span class="muted">Reviewed</span></div><div class="row"><span>Insurance calls</span><span class="muted">Handled by your attorney</span></div></div></div>
     </div>
   </div>
 </section>
 
-<!-- FAQ SECTION -->
-<section class="section" id="faq">
-  <p class="sec-label">Common Questions</p>
-  <h2 class="sec-title">Questions &<br/>Answers</h2>
-  <div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
+<!-- CHAT -->
+<section class="rx-sec">
+  <div class="rx-wrap">
+    <div class="rx-head"><span class="rx-kicker">Text or call, any hour</span><h2>Help that answers at <em>2am.</em></h2><p>Crashes don't happen on business hours. Reach us by call, text or WhatsApp.</p></div>
+    <div class="rx-chat">
+      <div class="rx-chat-top"><b style="color:#ddd">CrashHelpTX</b><div class="ch"><span>Call</span><span>Text</span><span>WhatsApp</span></div></div>
+      <div class="rx-msg me">Hey, I got rear-ended on 610 tonight. My neck is killing me and their insurance already called. What do I do?</div>
+      <div class="rx-msg them">Sorry that happened. First, are you safe and have you been checked out by a doctor? Please don't give a recorded statement to the other driver's insurance yet.</div>
+      <div class="rx-msg them">A specialist can call you to go over your options for free. What's the best number?</div>
+      <div class="rx-msg me">This one works</div>
+      <p class="rx-small">Example conversation. Not legal advice.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FIRST 72 HOURS -->
+<section class="rx-sec alt" id="first-72">
+  <div class="rx-wrap">
+    <div class="rx-head"><span class="rx-kicker">After a crash</span><h2>What to do in the first <em>72 hours.</em></h2></div>
+    <ol class="rx-time">
+      <li><div class="when">Right away</div><div><b>Get safe and call 911</b><span>Move out of traffic if you can. A police report matters later.</span></div></li>
+      <li><div class="when">At the scene</div><div><b>Take photos and get info</b><span>Cars, plates, the road, injuries, and the other driver's insurance.</span></div></li>
+      <li><div class="when">Within 24 hrs</div><div><b>See a doctor</b><span>Some injuries show up a day or two later. Get checked even if you feel okay.</span></div></li>
+      <li><div class="when">Within 48 hrs</div><div><b>Get your crash report</b><span>Texas crash reports are available online. <a href="/texas-crash-report" style="color:var(--red)">Here's how.</a></span></div></li>
+      <li><div class="when">Before you talk</div><div><b>Hold off on recorded statements</b><span>Talk to someone on your side before the other driver's adjuster. <a href="/insurance-adjuster-call" style="color:var(--red)">What to say when they call.</a></span></div></li>
+    </ol>
+    <p class="rx-small">General information, not legal advice.</p>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="rx-sec">
+  <div class="rx-wrap">
+    <div class="rx-stats">
+      <div class="fade-up"><b>24/7</b><span>Call, text or WhatsApp</span></div>
+      <div class="fade-up"><b>$0</b><span>Upfront to talk</span></div>
+      <div class="fade-up"><b>2 yrs</b><span>Texas deadline to file an injury claim</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT YOU GET -->
+<section class="rx-sec alt" id="help">
+  <div class="rx-wrap">
+    <div class="rx-head"><span class="rx-kicker">What you get</span><h2>Everything you need after a <em>crash.</em></h2></div>
+    <div class="rx-grid">
+      <a class="rx-feat fade-up" href="#form-section"><div class="ic">📋</div><h3>Free case review</h3><p>Talk it through with a specialist. No cost, no pressure.</p><span class="go">Start now →</span></a>
+      <div class="rx-feat fade-up"><div class="ic">⚖️</div><h3>Licensed Texas attorneys</h3><p>If it's a fit, we connect you with a licensed Texas injury attorney.</p></div>
+      <a class="rx-feat fade-up" href="/es"><div class="ic">🇲🇽</div><h3>Se habla español</h3><p>Help in Spanish, any time.</p><span class="go">Ver en español →</span></a>
+      <a class="rx-feat fade-up" href="/texas-crash-report"><div class="ic">🚓</div><h3>Get your crash report</h3><p>How to find and download your Texas crash report.</p><span class="go">How to get it →</span></a>
+      <a class="rx-feat fade-up" href="/insurance-adjuster-call"><div class="ic">📞</div><h3>When the adjuster calls</h3><p>What to say, and what not to say, to the insurance company.</p><span class="go">Read the guide →</span></a>
+      <a class="rx-feat fade-up" href="/quiz"><div class="ic">⚡</div><h3>60-second check</h3><p>Answer a few questions to see what your next step should be.</p><span class="go">Take the check →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IT'S FOR -->
+<section class="rx-sec">
+  <div class="rx-wrap rx-split">
+    <div class="fade-up"><span class="rx-kicker">Just crashed</span><h3>Shaken up and not sure what's next?</h3><p>Get safe, get checked out, and call us. We'll walk you through the next steps and get a specialist on the phone, any hour.</p></div>
+    <div class="fade-up"><span class="rx-kicker">Weeks later</span><h3>Adjuster keeps calling? Bills piling up?</h3><p>It's not too late to get help. Texas gives you 2 years to file an injury claim, but evidence fades fast. Find out where you stand for free.</p></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="rx-sec alt" id="faq">
+  <div class="rx-wrap">
+    <div class="rx-head"><span class="rx-kicker">FAQ</span><h2>Questions and <em>answers.</em></h2></div>
+<div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
 
     <details class="faq-item fade-up">
       <summary>Do I need a lawyer after a car accident in Texas?</summary>
@@ -880,54 +981,43 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
     </details>
 
   </div>
+  </div>
 </section>
 
-<!-- LEAD FORM -->
-<section class="form-section" id="form-section">
-  <div class="form-wrap">
-    <p class="sec-label">Free Case Review · 60 Seconds</p>
-    <h2 class="sec-title">Get Help<br/><span style="color:var(--red)">Today.</span></h2>
-    <p style="color:var(--muted);font-size:15px;margin-bottom:12px;line-height:1.6">Drop your name and number — a specialist calls you back fast. Free, confidential, no upfront fees.</p>
-    <div style="display:flex;justify-content:center;gap:20px;margin-bottom:28px;flex-wrap:wrap">
-      <span style="font-size:12px;font-weight:700;color:#555">⚡ Fast callback</span>
-      <span style="font-size:12px;font-weight:700;color:#555">🔒 100% Confidential</span>
-      <span style="font-size:12px;font-weight:700;color:#555">✅ No upfront fees</span>
-    </div>
+<!-- FINAL CTA + LEAD FORM -->
+<section class="rx-sec rx-final form-section" id="form-section">
+  <div class="rx-wrap">
+    <span class="rx-kicker">Free case review · 60 seconds</span>
+    <h2>Get help <em>today.</em></h2>
+    <p style="color:#9a9a9a;font-size:17px;margin-top:12px">Drop your name and number. A specialist calls you back fast. Free, confidential, no upfront fees.</p>
     <form class="lead-form" onsubmit="handleSubmit(event)">
-      <input type="text"  id="f-name"  placeholder="Your Full Name *" required/>
-      <input type="tel"   id="f-phone" placeholder="Phone Number *" required/>
+      <input type="text"  id="f-name"  placeholder="Your full name *" required autocomplete="name"/>
+      <input type="tel"   id="f-phone" placeholder="Phone number *" required autocomplete="tel"/>
       <select id="f-city">
         <option value="" selected>City (optional)</option>
-        <option>Houston</option>
-        <option>Dallas</option>
-        <option>San Antonio</option>
-        <option>Austin</option>
-        <option>Fort Worth</option>
-        <option>El Paso</option>
-        <option>Arlington</option>
-        <option>Corpus Christi</option>
-        <option>Plano</option>
-        <option>Lubbock</option>
-        <option>Other Texas City</option>
+        <option>Houston</option><option>Dallas</option><option>San Antonio</option><option>Austin</option><option>Fort Worth</option><option>El Paso</option><option>Arlington</option><option>Corpus Christi</option><option>Plano</option><option>Lubbock</option><option>Other Texas City</option>
       </select>
-      <button type="submit" class="submit-btn">📞 Get My FREE Case Review Now →</button>
+      <button type="submit" class="submit-btn">Get my free case review →</button>
       <p class="form-note">By submitting you agree to be contacted about your case. This is a referral service — submitting does not create an attorney-client relationship.</p>
-      <div class="form-success" id="form-success">
-        ✅ Got it! A specialist will reach out to you shortly.<br/>For fastest service call <a href="tel:+13468601929" style="color:var(--red)">(346) 860-1929</a> now.
-      </div>
+      <div class="form-success" id="form-success">✅ Got it! A specialist will reach out to you shortly.<br/>For fastest service call <a href="tel:+13468601929" style="color:var(--red)">(346) 860-1929</a> now.</div>
     </form>
+    <p class="rx-note" style="margin-top:18px">Or call <a href="tel:+13468601929" style="color:#fff;font-weight:800">(346) 860-1929</a>, any time.</p>
   </div>
 </section>
 
 <!-- FOOTER -->
-<footer>
-  <div class="foot-logo">CrashHelp<span>TX</span></div>
-  <a href="tel:+13468601929" class="foot-call">📞 (346) 860-1929</a>
-  <p>Serving all of Texas · Free referral service · Available 24/7</p>
-  <p style="margin-top:12px;font-size:11px;color:#444">This website is a referral service and does not provide legal advice. Contacting us does not create an attorney-client relationship. Past results do not guarantee future outcomes. © 2026 CrashHelpTX</p>
-  <p style="margin-top:10px;font-size:11px"><a href="/privacy.html" style="color:#555;text-decoration:none;margin:0 8px">Privacy Policy</a>·<a href="/terms.html" style="color:#555;text-decoration:none;margin:0 8px">Terms & Conditions</a></p>
-  <p style="margin-top:6px;font-size:11px"><a href="/houston-car-accident-checklist" style="color:#555;text-decoration:none;margin:0 8px">Accident Checklist</a>·<a href="/texas-crash-report" style="color:#555;text-decoration:none;margin:0 8px">Get Your Crash Report</a>·<a href="/insurance-adjuster-call" style="color:#555;text-decoration:none;margin:0 8px">When the Adjuster Calls</a></p>
+<footer class="rx-foot">
+  <div class="rx-wrap">
+    <div class="rx-foot-grid">
+      <div><a href="/" class="logo" style="font-size:26px;padding:0">CrashHelp<span style="color:var(--red)">TX</span></a><p style="color:#8a8a8a;font-size:14px;margin-top:8px">Available 24/7 to help you find the right attorney.</p><a href="tel:+13468601929" style="color:#fff;font-weight:800;margin-top:8px">📞 (346) 860-1929</a></div>
+      <div><h4>After a crash</h4><a href="/houston-car-accident-checklist">Accident checklist</a><a href="/texas-crash-report">Get your crash report</a><a href="/insurance-adjuster-call">When the adjuster calls</a><a href="/quiz">60-second check</a></div>
+      <div><h4>Cities</h4><a href="/houston">Houston</a><a href="/dallas">Dallas</a><a href="/san-antonio">San Antonio</a><a href="/austin">Austin</a></div>
+      <div><h4>More</h4><a href="/es">Español</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms &amp; Conditions</a></div>
+    </div>
+    <p class="legal">CrashHelpTX is a referral service, not a law firm, and does not provide legal advice. Contacting us does not create an attorney-client relationship. No outcome is promised, and past results do not guarantee future outcomes. © 2026 CrashHelpTX</p>
+  </div>
 </footer>
+</div>
 
 <!-- WHATSAPP BUTTON -->
 <a href="https://wa.me/13468601929?text=Hi%2C%20I%20was%20in%20a%20car%20accident%20in%20Texas%20and%20need%20help." class="wa-btn" title="Chat on WhatsApp" target="_blank">💬</a>
