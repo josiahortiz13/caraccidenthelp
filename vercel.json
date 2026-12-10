@@ -417,6 +417,10 @@
       "destination": "/texas-crash-report.html"
     },
     {
+      "source": "/houston-crash-map",
+      "destination": "/houston-crash-map.html"
+    },
+    {
       "source": "/texas-crash-report.html",
       "destination": "/texas-crash-report.html"
     },
