@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Houston Crash Map — Car Accident Help by Road &amp; City | CrashHelpTX</title>
+<meta name="description" content="3D Houston crash map: tap a road or city (Airline Dr, Beechnut, SH-249, Pasadena, Pearland, Sugar Land, The Woodlands) for what to do after a car accident there. Free help 24/7: (346) 860-1929."/>
+<link rel="canonical" href="https://www.crashhelptx.com/houston-crash-map"/>
+<meta property="og:title" content="Houston Crash Map — CrashHelpTX"/>
+<meta property="og:description" content="Tap a Houston road or city for what to do after a crash there. Free help 24/7."/>
+<meta property="og:url" content="https://www.crashhelptx.com/houston-crash-map"/>
+<meta property="og:type" content="website"/>
+<meta property="og:image" content="https://www.crashhelptx.com/og-image.png"/>
+<link rel="icon" type="image/svg+xml" href="/logo.svg"/>
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RGZP7959W8"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+gtag('config','G-RGZP7959W8');
+</script>
+<!-- End Google Analytics -->
+
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=916414724736743&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Houston Crash Map","url":"https://www.crashhelptx.com/houston-crash-map","about":"What to do after a car accident on Houston-area roads and cities","publisher":{"@type":"Organization","name":"CrashHelpTX","telephone":"+1-346-860-1929","url":"https://www.crashhelptx.com"}}
+</script>
+<style>
+:root{--red:#e11d2e;--bg:#0b0b0d;--panel:#141417;--line:#26262b;--text:#f4f4f5;--muted:#a1a1aa}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+a{color:inherit}
+.nav{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#000}
+.nav .logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;text-decoration:none}
+.nav .logo span{color:var(--red)}
+.nav-call{background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:999px;font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100% - 60px)}
+#map{position:relative;min-height:300px}
+.map-title{position:absolute;z-index:2;left:16px;top:16px;background:rgba(0,0,0,.78);border:1px solid var(--line);border-radius:14px;padding:12px 16px;max-width:min(420px,calc(100% - 32px));pointer-events:none}
+.map-title h1{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;letter-spacing:.5px}
+.map-title p{color:var(--muted);font-size:13px;margin-top:4px}
+.pin{display:flex;align-items:center;gap:6px;cursor:pointer;background:none;border:0;font:inherit}
+.pin i{width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 6px rgba(225,29,46,.3);flex:none}
+.pin b{background:#000;color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.pin.road i{border-radius:4px}
+.pin.on i{box-shadow:0 0 0 10px rgba(225,29,46,.45)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:22px 20px 100px}
+aside h2{font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:1;letter-spacing:.5px}
+aside .kicker{color:var(--red);font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+aside p{color:var(--muted);line-height:1.65;margin:10px 0}
+aside h3{font-size:15px;margin-top:18px}
+.call{display:block;text-align:center;background:var(--red);color:#fff;text-decoration:none;font-weight:800;font-size:18px;padding:16px;border-radius:14px;margin:18px 0 8px}
+.more{display:block;text-align:center;border:1px solid var(--line);border-radius:14px;padding:13px;text-decoration:none;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{background:#1d1d22;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:10px 14px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:44px}
+.chips button:focus-visible,.pin:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.legal{font-size:12px!important;border-top:1px solid var(--line);padding-top:14px;margin-top:22px!important}
+.sticky-call{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--red);text-align:center;padding:14px}
+.sticky-call a{color:#fff;font-weight:800;text-decoration:none;font-size:16px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr;grid-template-rows:58vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}.sticky-call{display:block}.map-title h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="logo" href="/">Crash<span>Help</span>TX</a>
+  <a class="nav-call" href="tel:+13468601929" data-call>📞 (346) 860-1929</a>
+</nav>
+
+<div class="wrap">
+  <div id="map">
+    <div class="map-title">
+      <h1>Houston Crash Map</h1>
+      <p>Tap a road or city for what to do after a crash there. Drag to move, two fingers to tilt.</p>
+    </div>
+  </div>
+  <aside id="card" aria-live="polite">
+    <p class="kicker">Free help 24/7</p>
+    <h2>Wrecked in Houston?</h2>
+    <p>Pick a spot on the map, or tap one below. Each one has a local guide: who takes the police report, where to get checked out, and where a case would be filed.</p>
+    <div class="chips" id="chips"></div>
+    <a class="call" href="tel:+13468601929" data-call>Call (346) 860-1929</a>
+    <a class="more" href="/houston-car-accident-checklist">Car accident checklist</a>
+    <p class="legal">CrashHelpTX is a referral service, not a law firm, and does not provide legal advice. Contacting us does not create an attorney-client relationship. No outcome is promised.</p>
+  </aside>
+</div>
+<div class="sticky-call"><a href="tel:+13468601929" data-call>📞 Free case review: (346) 860-1929</a></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const SPOTS=[
+ {id:'houston',kind:'city',name:'Houston',ll:[-95.3698,29.7604],url:'/houston',
+  t:'Freeway crashes on I-45, I-10, I-69/US-59, the 610 Loop and Beltway 8 make up a big share of Houston wrecks.',
+  p:'Inside city limits, Houston Police usually take the report. Texas DPS works many freeway crashes.'},
+ {id:'airline',kind:'road',name:'Airline Dr',ll:[-95.3826,29.8495],url:'/houston/airline-dr',
+  t:'A busy north Houston corridor with lots of turning traffic and pedestrians.',
+  p:'Houston Police or Harris County units usually respond, depending on which side of the city line you are on.'},
+ {id:'beechnut',kind:'road',name:'Beechnut St',ll:[-95.5261,29.6886],url:'/houston/beechnut',
+  t:'A southwest Houston street with heavy stop-and-go traffic and frequent rear-ends.',
+  p:'Houston Police usually take the report inside city limits.'},
+ {id:'sh249',kind:'road',name:'SH-249',ll:[-95.535,29.955],url:'/houston/sh-249',
+  t:'The Tomball Parkway carries fast commuter traffic in northwest Harris County.',
+  p:'Texas DPS, Harris County or Houston Police may respond, depending on the exact spot.'},
+ {id:'pasadena',kind:'city',name:'Pasadena',ll:[-95.2091,29.6911],url:'/pasadena',
+  t:'SH-225 and Beltway 8 carry heavy truck and tanker traffic to the Ship Channel plants.',
+  p:'Pasadena Police usually take reports inside the city.'},
+ {id:'pearland',kind:'city',name:'Pearland',ll:[-95.286,29.5636],url:'/pearland',
+  t:'SH-288 and Broadway (FM 518) are the busiest crash corridors.',
+  p:'Pearland Police inside city limits. Pearland crosses three counties, so note the exact cross streets.'},
+ {id:'sugarland',kind:'city',name:'Sugar Land',ll:[-95.6349,29.6197],url:'/sugar-land',
+  t:'US-59 and SH-6 meet near First Colony, a steady spot for rear-ends.',
+  p:'Sugar Land Police inside the city; DPS or Fort Bend County on the highways.'},
+ {id:'woodlands',kind:'city',name:'The Woodlands',ll:[-95.4613,30.1658],url:'/the-woodlands',
+  t:'I-45, Woodlands Parkway and Research Forest see most of the area\'s wrecks.',
+  p:'No city police: the Montgomery County Sheriff or a constable usually takes the report.'}
+];
+const card=document.getElementById('card'),home=card.innerHTML;
+const track=(name,extra)=>{try{window.gtag&&gtag('event',name,Object.assign({source:'houston_crash_map'},extra||{}))}catch(e){}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-call]')){track('call_click');try{window.fbq&&fbq('track','Contact')}catch(e){}}});
+
+function chips(){const c=document.getElementById('chips');if(!c)return;c.innerHTML=SPOTS.map(s=>`<button data-id="${s.id}">${s.name}</button>`).join('');c.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.id))}
+chips();
+
+let map=null;const pins={};
+function pick(id){
+ const s=SPOTS.find(x=>x.id===id);if(!s)return;
+ Object.values(pins).forEach(p=>p.classList.remove('on'));pins[id]&&pins[id].classList.add('on');
+ card.innerHTML=`<p class="kicker">${s.kind==='road'?'Street guide':'City guide'}</p>
+  <h2>Crash ${s.kind==='road'?'on':'in'} ${s.name}?</h2>
+  <p>${s.t}</p>
+  <h3>Who takes the report</h3><p>${s.p} You can <a href="/texas-crash-report" style="color:var(--red)">get your Texas crash report online</a> once it's filed.</p>
+  <h3>What to do now</h3><p>Get checked by a doctor even if you feel okay, take photos, and don't give a recorded statement to the other driver's insurance before you get advice. In Texas you generally have two years to file an injury lawsuit.</p>
+  <a class="call" href="tel:+13468601929" data-call>Call (346) 860-1929</a>
+  <a class="more" href="${s.url}">Full ${s.name} guide →</a>
+  <div class="chips"><button id="back">← All spots</button></div>
+  <p class="legal">CrashHelpTX is a referral service, not a law firm, and does not provide legal advice. Contacting us does not create an attorney-client relationship. No outcome is promised.</p>`;
+ card.querySelector('#back').onclick=()=>{card.innerHTML=home;chips();map&&map.flyTo({center:[-95.40,29.80],zoom:9.6,pitch:50,bearing:-15,duration:1400})};
+ if(window.innerWidth<820)card.scrollIntoView({behavior:'smooth'});
+ track('map_spot',{spot:s.id});
+ map&&map.flyTo({center:s.ll,zoom:s.kind==='road'?14.6:13.2,pitch:62,bearing:-25,duration:1800,essential:true});
+}
+
+if(window.maplibregl){
+ map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[-95.40,29.80],zoom:9.6,pitch:50,bearing:-15,maxPitch:70,attributionControl:{compact:true}});
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+ map.on('load',()=>{
+  // Make sure buildings rise in 3D even if the style's default layer is hidden at this zoom.
+  try{if(!map.getLayer('building-3d')){const src=Object.keys(map.getStyle().sources).find(k=>map.getStyle().sources[k].type==='vector');
+   map.addLayer({id:'cx-buildings',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:12.5,
+    paint:{'fill-extrusion-color':'#d9d4cc','fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.85}})}}catch(e){}
+ });
+ SPOTS.forEach(s=>{const el=document.createElement('button');el.className='pin'+(s.kind==='road'?' road':'');el.setAttribute('aria-label',s.name);el.innerHTML=`<i></i><b>${s.name}</b>`;
+  el.onclick=ev=>{ev.stopPropagation();pick(s.id)};pins[s.id]=el;new maplibregl.Marker({element:el,anchor:'left'}).setLngLat(s.ll).addTo(map)});
+}else{
+ document.getElementById('map').insertAdjacentHTML('beforeend','<p style="padding:90px 20px;color:#a1a1aa">The map could not load. Pick a spot from the list instead.</p>');
+}
+}
+</script>
+</body>
+</html>
