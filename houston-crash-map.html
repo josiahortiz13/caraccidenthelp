@@ -23,18 +23,7 @@ gtag('config','G-RGZP7959W8');
 </script>
 <!-- End Google Analytics -->
 
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');
-fbq('track','PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=916414724736743&ev=PageView&noscript=1"/></noscript>
-<!-- End Meta Pixel -->
+
 
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -94,7 +83,7 @@ aside h3{font-size:15px;margin-top:18px}
   </div>
   <aside id="card" aria-live="polite">
     <p class="kicker">Free help 24/7</p>
-    <h2>Wrecked in Houston?</h2>
+    <a class="more" href="/texas-crash-map">← Texas map</a><h2>Wrecked in Houston?</h2>
     <p>Pick a spot on the map, or tap one below. Each one has a local guide: who takes the police report, where to get checked out, and where a case would be filed.</p>
     <div class="chips" id="chips"></div>
     <a class="call" href="tel:+13468601929" data-call>Call (346) 860-1929</a>
@@ -135,7 +124,7 @@ const SPOTS=[
 ];
 const card=document.getElementById('card'),home=card.innerHTML;
 const track=(name,extra)=>{try{window.gtag&&gtag('event',name,Object.assign({source:'houston_crash_map'},extra||{}))}catch(e){}};
-document.addEventListener('click',e=>{if(e.target.closest('[data-call]')){track('call_click');try{window.fbq&&fbq('track','Contact')}catch(e){}}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-call]')){track('call_click');}});
 
 function chips(){const c=document.getElementById('chips');if(!c)return;c.innerHTML=SPOTS.map(s=>`<button data-id="${s.id}">${s.name}</button>`).join('');c.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.id))}
 chips();
@@ -153,13 +142,14 @@ function pick(id){
   <a class="more" href="${s.url}">Full ${s.name} guide →</a>
   <div class="chips"><button id="back">← All spots</button></div>
   <p class="legal">CrashHelpTX is a referral service, not a law firm, and does not provide legal advice. Contacting us does not create an attorney-client relationship. No outcome is promised.</p>`;
- card.querySelector('#back').onclick=()=>{card.innerHTML=home;chips();map&&map.flyTo({center:[-95.40,29.80],zoom:9.6,pitch:50,bearing:-15,duration:1400})};
- if(window.innerWidth<820)card.scrollIntoView({behavior:'smooth'});
+ card.querySelector('#back').onclick=()=>{card.innerHTML=home;chips();Object.values(pins).forEach(p=>p.classList.remove("on"));map&&map.flyTo({center:[-95.40,29.80],zoom:9.6,pitch:50,bearing:-15,duration:1400})};
+ if(window.innerWidth<820)card.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
  track('map_spot',{spot:s.id});
- map&&map.flyTo({center:s.ll,zoom:s.kind==='road'?14.6:13.2,pitch:62,bearing:-25,duration:1800,essential:true});
+ map&&map.flyTo({center:s.ll,zoom:s.kind==='road'?14.6:13.2,pitch:62,bearing:-25,duration:1800,essential:false});
 }
 
-if(window.maplibregl){
+try {
+ if (!window.maplibregl) throw new Error('Map unavailable');
  map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[-95.40,29.80],zoom:9.6,pitch:50,bearing:-15,maxPitch:70,attributionControl:{compact:true}});
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
  map.on('load',()=>{
@@ -170,7 +160,8 @@ if(window.maplibregl){
  });
  SPOTS.forEach(s=>{const el=document.createElement('button');el.className='pin'+(s.kind==='road'?' road':'');el.setAttribute('aria-label',s.name);el.innerHTML=`<i></i><b>${s.name}</b>`;
   el.onclick=ev=>{ev.stopPropagation();pick(s.id)};pins[s.id]=el;new maplibregl.Marker({element:el,anchor:'left'}).setLngLat(s.ll).addTo(map)});
-}else{
+}catch(error){
+ map=null;
  document.getElementById('map').insertAdjacentHTML('beforeend','<p style="padding:90px 20px;color:#a1a1aa">The map could not load. Pick a spot from the list instead.</p>');
 }
 }

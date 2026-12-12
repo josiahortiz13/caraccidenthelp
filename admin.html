@@ -411,7 +411,7 @@ function leadCard(l) {
   return `<article class="card ${ageClass(l)}" data-id="${esc(l.lead_id)}">
     <div class="stripe"></div>
     <div class="main" data-open="${esc(l.lead_id)}">
-      <h3>${esc(name)} ${prioChip(l)}${l.callback_requested ? `<span class="chip cb">📞 CALLBACK ${l.first_contact_at ? 'DONE' : 'REQUESTED'}</span>` : ''}${followChip(l)}</h3>
+      <h3>${esc(name)} ${prioChip(l)}${l.callback_requested ? `<span class="chip cb">📞 CALLBACK · ${esc(l.callback_window || "asap")} CT · ${l.first_contact_at ? 'DONE' : 'REQUESTED'}</span>` : ''}${followChip(l)}</h3>
       <div class="chips"><span class="chip st">${esc(l.lead_status)}</span>${l.preferred_contact ? `<span class="chip">PREFERS ${esc(l.preferred_contact.toUpperCase())}</span>` : ''}${!l.contact_consent ? '<span class="chip warn">NO CONSENT YET</span>' : ''}${l.sms_opt_out ? '<span class="chip warn">TEXT OPT-OUT</span>' : ''}${l.repeat_count ? `<span class="chip">+${l.repeat_count} REPEAT</span>` : ''}${l.assigned_to ? `<span class="chip">→ ${esc(l.assigned_to)}</span>` : ''}${l.is_test ? '<span class="chip warn">🧪 TEST</span>' : ''}</div>
       ${l.callback_requested ? `<div class="meta">${l.first_contact_at ? `<span class="chip ok">✓ Called back in ${fmtDur(Math.round((new Date(l.first_contact_at) - new Date(l.created_at)) / 1000))}</span>` : `<span>Waiting for a callback · requested ${when(l.created_at)}</span>`}</div>` : ''}
       <div class="meta"><span><b>${esc(l.phone || '—')}</b></span><span>${esc(l.crash_city || '—')}${l.crash_county ? ', ' + esc(l.crash_county) : ''}</span><span>Injury: <b>${esc(pretty(l.injury_status))}</b></span><span>Source: ${esc(l.utm_source || l.source || '—')}</span><span>${esc(l.lead_id)}</span></div>
@@ -527,7 +527,7 @@ async function openLead(id) {
     ['Time to contact', fmtDur(l.first_contact_at && (new Date(l.first_contact_at) - new Date(l.created_at)) / 1000 | 0)]];
   $('#sheet').innerHTML = `
     <div class="row" style="align-items:center"><h2 style="flex:1 1 auto">${esc(name)}</h2><button class="btn" id="closeDrawer">Close</button></div>
-    <div class="chips"><span class="chip st">${esc(l.lead_status)}</span>${prioChip(l) || `<span class="chip">${esc(l.lead_priority)}</span>`}${l.callback_requested ? `<span class="chip cb">📞 CALLBACK ${l.first_contact_at ? 'DONE' : 'REQUESTED'}</span>` : ''}${followChip(l)}${l.sms_opt_out ? '<span class="chip warn">TEXT OPT-OUT</span>' : ''}</div>
+    <div class="chips"><span class="chip st">${esc(l.lead_status)}</span>${prioChip(l) || `<span class="chip">${esc(l.lead_priority)}</span>`}${l.callback_requested ? `<span class="chip cb">📞 CALLBACK · ${esc(l.callback_window || "asap")} CT · ${l.first_contact_at ? 'DONE' : 'REQUESTED'}</span>` : ''}${followChip(l)}${l.sms_opt_out ? '<span class="chip warn">TEXT OPT-OUT</span>' : ''}</div>
     ${l.follow_up_at ? `<div class="kv"><span>Follow-up</span>${esc(when(l.follow_up_at))}${l.follow_up_note ? ' · ' + esc(l.follow_up_note) : ''}</div>` : ''}
     <div class="row" data-id="${esc(l.lead_id)}"><button class="btn red" data-act="call" ${l.phone ? '' : 'disabled'}>📞 Call</button><button class="btn" data-act="text" ${l.phone && l.contact_consent && !l.sms_opt_out ? '' : 'disabled'}>💬 Text</button><button class="btn" data-act="email" ${l.email ? '' : 'disabled'}>✉️ Email</button><button class="btn green" data-act="contacted">✓ Contacted</button><button class="btn" data-act="followup">⏰ Follow-up</button></div>
     <div class="grid2">${kv.map(([k, v]) => `<div class="kv"><span>${k}</span>${esc(v || '—')}</div>`).join('')}</div>
@@ -931,7 +931,7 @@ async function loadLeadReferrals(l) {
   const [r, signed] = await Promise.all([api('referrals', { params: { lead_id: l.lead_id } }), own ? api('partners', { params: { status: 'signed' } }) : Promise.resolve({ partners: [] })]);
   if (openId !== l.lead_id || !$('#leadRefs')) return;
   const share = l.partner_share_consent;
-  const gates = [[r.referrals_enabled, 'Referrals switched on (REFERRALS_ENABLED)'], [l.contact_consent, 'Contact consent'], [share, 'Consent to share with a partner']];
+  const gates = [[!l.sms_opt_out, 'No contact opt-out'], [r.referrals_enabled, 'Referrals switched on (REFERRALS_ENABLED)'], [l.contact_consent, 'Contact consent'], [share, 'Consent to share with a partner']];
   el.className = '';
   el.innerHTML = `<div class="chips">${gates.map(([ok, t]) => `<span class="chip ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '✗'} ${esc(t)}</span>`).join('')}</div>
     ${l.partner_share_consent_text ? `<p class="hint" style="margin:6px 0 0">Share consent: ${esc(l.partner_share_consent_text)} — ${esc(l.partner_share_consent_by || '')} ${esc(when(l.partner_share_consent_at))}</p>` : ''}
@@ -939,7 +939,7 @@ async function loadLeadReferrals(l) {
     ${own ? `<div class="row" style="margin-top:10px">${share ? '<button class="btn" type="button" id="shareRevoke">Revoke share consent</button>' : `<button class="btn" type="button" id="shareRecord" ${l.contact_consent ? '' : 'disabled'}>Record share consent</button>`}</div>
     <form class="row" id="refForm" style="margin-top:10px"><label>Signed partner <select name="partner_id" required>${signed.partners.length ? signed.partners.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(KIND_NAME[p.kind] || p.kind)})</option>`).join('') : '<option value="">No signed partners</option>'}</select></label>
       <label>Note <input name="notes" maxlength="1000"></label>
-      <button class="btn" type="submit" style="flex:0 0 auto" ${r.referrals_enabled && l.contact_consent && share && signed.partners.length ? '' : 'disabled'}>Record referral</button></form>
+      <button class="btn" type="submit" style="flex:0 0 auto" ${r.referrals_enabled && !l.sms_opt_out && l.contact_consent && share && signed.partners.length ? '' : 'disabled'}>Record referral</button></form>
     <p class="hint" style="margin:6px 0 0">Recording a referral does not send anything. Share the details yourself, then mark it "sent" on the partner's page.</p>` : ''}`;
   if (!own) return;
   const again = () => openLead(l.lead_id);

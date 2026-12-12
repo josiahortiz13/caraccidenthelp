@@ -1,6 +1,6 @@
 /* CrashHelp TX lead funnel (homepage, /es, /houston/*).
  * 1) 3-question quiz → first name, phone, TCPA consent checkbox → POST /api/lead (attribution.js adds UTMs).
- * 2) Meta Pixel + GA events: QuizStart, QuizComplete, Lead (form submit), CallClick (call click; attribution.js adds Contact).
+ * 2) GA events: QuizStart, QuizComplete, Lead (form submit), CallClick (call click; attribution.js adds Contact).
  *    No quiz answers (injury, fault, crash timing) are sent to Meta or Google.
  * Markup: <div data-chx-quiz data-lang="en|es" data-source="home-quiz" data-area="Houston"></div>
  */
@@ -8,7 +8,7 @@
   var PHONE = '(346) 860-1929', TEL = 'tel:+13468601929';
   var T = {
     en: {
-      langBtn: 'Español', of: function (i, n) { return 'Step ' + i + ' of ' + n; }, back: '← Back',
+      ads: 'Optional: Share hashed contact details, IP address, browser and click identifiers with Meta to measure ads.', time: 'Call me (Central time)', windows: ['As soon as possible', 'Morning · 8 am–noon', 'Afternoon · noon–5 pm', 'Evening · 5–8 pm'], langBtn: 'Español', of: function (i, n) { return 'Step ' + i + ' of ' + n; }, back: '← Back',
       Q: [
         ['when', 'When was the crash?', [['Today', 'today'], ['In the last few days', 'days'], ['Within the last month', 'month'], ['More than a month ago', 'older']]],
         ['hurt', 'Was anyone hurt?', [['Yes', 'yes'], ['Not sure yet', 'unsure'], ['No', 'no']]],
@@ -24,7 +24,7 @@
       doneH: 'Got it. We’ll be in touch.', doneP: 'Keep your phone nearby. In an emergency, call 911.', callNow: '📞 Call 24/7 · ' + PHONE,
     },
     es: {
-      langBtn: 'English', of: function (i, n) { return 'Paso ' + i + ' de ' + n; }, back: '← Atrás',
+      ads: 'Opcional: Compartir datos de contacto cifrados mediante hash, dirección IP e identificadores del navegador y de clics con Meta para medir anuncios.', time: 'Llámame (hora central)', windows: ['Lo antes posible', 'Mañana · 8–12', 'Tarde · 12–17', 'Noche · 17–20'], langBtn: 'English', of: function (i, n) { return 'Paso ' + i + ' de ' + n; }, back: '← Atrás',
       Q: [
         ['when', '¿Cuándo fue el choque?', [['Hoy', 'today'], ['En los últimos días', 'days'], ['En el último mes', 'month'], ['Hace más de un mes', 'older']]],
         ['hurt', '¿Alguien salió lastimado?', [['Sí', 'yes'], ['Todavía no sé', 'unsure'], ['No', 'no']]],
@@ -44,7 +44,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function track(std, name, data) {
     data = data || {};
-    try { if (window.fbq) { std ? fbq('track', name, data.meta || {}, data.eventID ? { eventID: data.eventID } : undefined) : fbq('trackCustom', name, data.meta || {}); } } catch (e) {}
+
     try { window.gtag && gtag('event', data.ga || name, data.meta || {}); } catch (e) {}
   }
   window.CHX_TRACK = track;
@@ -73,6 +73,7 @@
     function top(i) { return '<div class="chx-q-top"><span class="chx-q-step">' + esc(L().of(i, L().Q.length + 1)) + '</span><button type="button" class="chx-q-lang">' + esc(L().langBtn) + '</button></div>' + bar(i); }
 
     function render(focus) {
+      el.lang = lang;
       if (done) return renderDone();
       if (qi < L().Q.length) {
         var q = L().Q[qi], key = q[0];
@@ -95,6 +96,11 @@
           '<label class="f"><span>' + esc(L().name) + '</span><input type="text" name="first_name" autocomplete="given-name" required value="' + esc(form.first_name || '') + '"></label>' +
           '<label class="f"><span>' + esc(L().phone) + '</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="(555) 555-5555" required value="' + esc(form.phone || '') + '"></label>' +
           '<label class="chx-q-consent"><input type="checkbox" name="contact_consent"' + (form.consent ? ' checked' : '') + '><span class="chx-q-ctext">' + esc(L().consent) + '</span></label>' +
+          '<label class="f"><span>' + esc(L().time) + '</span><select name="callback_window">' +
+          ['asap', 'morning', 'afternoon', 'evening'].map(function (v, i) {
+            return '<option value="' + v + '"' + (form.slot === v ? ' selected' : '') + '>' + esc(L().windows[i]) + '</option>';
+          }).join('') + '</select></label>' +
+          '<label class="chx-q-consent"><input type="checkbox" name="meta_consent"><span>' + esc(L().ads) + '</span></label>' +
           '<p class="chx-q-err" role="alert"></p>' +
           '<button type="submit" class="chx-q-submit">' + esc(L().submit) + '</button>' +
           '<p class="chx-q-fine">' + esc(L().alt) + '</p><p class="chx-q-fine">' + L().fine + '</p>' +
@@ -110,7 +116,7 @@
       if (focus) { var h = el.querySelector('.chx-q-text'); h && h.focus({ preventScroll: true }); }
     }
 
-    function save(f) { form = { first_name: f.first_name.value, phone: f.phone.value, consent: f.contact_consent.checked }; }
+    function save(f) { form = { first_name: f.first_name.value, phone: f.phone.value, slot: f.callback_window.value, consent: f.contact_consent.checked }; }
     function digits(p) { return String(p || '').replace(/\D/g, ''); }
 
     function submit(e) {
@@ -125,19 +131,23 @@
       var summary = 'Quiz (' + lang.toUpperCase() + ', ' + source + ') · ' + en.map(function (q) { var a = answers[q[0]]; return q[1] + ' ' + (a ? q[2][a.i][0] : '—'); }).join(' · ');
       var payload = {
         first_name: name, phone: phone, company_website: f.company_website.value,
+        callback_requested: true, callback_window: f.callback_window.value, meta_consent: f.meta_consent.checked,
         preferred_contact: 'call', contact_consent: true, consent_text: el.querySelector('.chx-q-ctext').textContent,
         consent_page_url: location.href.slice(0, 300),
         crash_recency: answers.when && answers.when.value, injured: answers.hurt && answers.hurt.value,
         crash_city: area, description: summary, source: source + (lang === 'es' ? '-es' : ''),
       };
+      if (btn.disabled) return;
+      var controls = el.querySelectorAll('button, input, select');
+      controls.forEach(function (control) { control.disabled = true; });
       btn.disabled = true; btn.textContent = L().sending;
       fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (r) { if (!res.ok) throw new Error(r.error || L().eGen); return r; }); })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (r) { if (!res.ok || !r.ok) throw new Error(L().eGen); return r; }); })
         .then(function (r) {
           track(true, 'Lead', { ga: 'form_submit', meta: { content_name: payload.source }, eventID: r.event_id || r.lead_id });
           done = true; renderDone();
         })
-        .catch(function (ex) { err.textContent = ex.message || L().eGen; btn.disabled = false; btn.textContent = L().submit; });
+        .catch(function (ex) { err.textContent = L().eGen; controls.forEach(function (control) { control.disabled = false; }); btn.textContent = L().submit; });
     }
 
     function renderDone() {
@@ -150,4 +160,22 @@
   }
 
   document.querySelectorAll('[data-chx-quiz]').forEach(Quiz);
+})();
+
+// Keep decorative footage offscreen and reduced-motion sessions still.
+(function () {
+  var film = document.getElementById('background-film');
+  if (!film || !window.IntersectionObserver) return;
+  var motion = matchMedia('(prefers-reduced-motion: reduce)');
+  var visible = false;
+  function sync() {
+    if (!visible || document.hidden || motion.matches || navigator.connection?.saveData) film.pause();
+    else film.play().catch(function () {});
+  }
+  new IntersectionObserver(function (entries) {
+    visible = entries[0].isIntersecting;
+    sync();
+  }).observe(film);
+  motion.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
 })();

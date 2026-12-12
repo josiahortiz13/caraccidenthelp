@@ -581,11 +581,13 @@ test('30. browser retry queue: attribution.js keeps a failed lead and resends it
   win.window = win;
   new Function('window', 'document', 'location', 'sessionStorage', 'localStorage', 'setTimeout', 'URLSearchParams', 'fetch', src)(win, win.document, win.location, win.sessionStorage, win.localStorage, win.setTimeout, URLSearchParams, win.fetch);
   await win.fetch('/api/lead', { method: 'POST', body: JSON.stringify({ first_name: 'Q', phone: '8325550199' }) }).catch(() => {});
-  const q = JSON.parse(store.chx_pending_leads);
-  assert.equal(q.length, 1); assert.equal(q[0].body.gclid, 'g1'); assert.equal(q[0].body.utm_source, 'google');
+  assert.equal(store.chx_pending_leads, undefined, 'no customer details persisted');
+  assert.equal(posts[0].gclid, 'g1'); assert.equal(posts[0].utm_source, 'google');
   serverUp = true; win.CHX_FLUSH_LEADS(); await new Promise((r) => setImmediate(r));
   assert.equal(posts.at(-1).client_retry, true);
-  assert.equal(store.chx_pending_leads, undefined, 'queue cleared after successful resend');
+  assert.equal(posts[1].event_id, posts[0].event_id);
+  win.CHX_FLUSH_LEADS();
+  assert.equal(posts.length, 2, 'queue cleared after successful resend');
 });
 
 test('31. health ?db=1 reports connection and all 16 tables', async () => {
@@ -729,7 +731,7 @@ test('41. Callback time window: ASAP is URGENT, a later window is HIGH; window s
   assert.ok(smsTo(OWNER).some((m) => /Call back: Evening \(5–8pm\)/.test(m.body)));
   assert.ok(smsTo(OWNER).some((m) => /Call back: AS SOON AS POSSIBLE/.test(m.body)));
   const page = await (await fetch(base + '/connect')).text();
-  assert.match(page, /When should we call\?/); assert.match(page, /call 911 or go to an emergency room/); assert.match(page, /autoConfig',false/);
+  assert.match(page, /When should we call\?/); assert.match(page, /call 911 or go to an emergency room/); assert.doesNotMatch(page, /fbq|fbevents/); assert.match(page, /meta_consent/);
 });
 
 test('42. HighLevel tasks: callback task created with due time, closed when contacted; follow-up task replaced and closed', async () => {

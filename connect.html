@@ -13,8 +13,7 @@
 <meta name="theme-color" content="#0d0c0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;900&family=Overpass+Mono:wght@700&family=Public+Sans:wght@400;500;600&display=swap">
-<!-- Meta Pixel -->
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');fbq('track','PageView');</script>
+
 <!-- Google tag -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RGZP7959W8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RGZP7959W8');</script>
@@ -127,6 +126,7 @@ footer p{margin:0 0 8px}
       <div class="seg seg4" role="radiogroup" aria-label="When should we call?"><label><input type="radio" name="callback_window" value="asap" checked><span>ASAP</span></label><label><input type="radio" name="callback_window" value="morning"><span>Morning</span></label><label><input type="radio" name="callback_window" value="afternoon"><span>Afternoon</span></label><label><input type="radio" name="callback_window" value="evening"><span>Evening</span></label></div>
       <label class="f"><span>What happened? (optional)</span><textarea name="note" rows="2" maxlength="500" placeholder="A few words is fine"></textarea></label>
       <label class="consent"><input type="checkbox" name="contact_consent"><span data-consent>I agree that CrashHelp TX and the attorneys or professionals it refers me to may contact me about this request by call or text at the number I entered, including by automated means. Consent is not required to get help; you can call us instead. Message and data rates may apply. Reply STOP to opt out.</span></label>
+      <label class="consent"><input type="checkbox" name="meta_consent"><span>Optional: Share hashed contact details, IP address, browser and click identifiers with Meta to measure ads.</span></label>
       <div class="err" role="alert"></div>
       <button class="btn red" type="submit">Call me back</button>
       <p class="fine">By requesting a callback you're asking us to call you about this request. See our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>.</p>
@@ -173,7 +173,7 @@ footer p{margin:0 0 8px}
 <script>
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
-  const track = (name, data) => { try { window.gtag && gtag('event', name, data || {}); } catch (e) {} try { window.fbq && fbq('trackCustom', name, data || {}); } catch (e) {} };
+  const track = (name, data) => { try { window.gtag && gtag('event', name, data || {}); } catch (e) {}  };
   const screens = { chooser: $('#chooser'), quiz: $('#quiz'), done: $('#done') };
   function show(name) {
     Object.entries(screens).forEach(([k, el]) => { el.hidden = k !== name; });
@@ -191,12 +191,13 @@ footer p{margin:0 0 8px}
   document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => show('chooser')));
 
   async function send(payload, btn, errEl) {
+    if (btn.disabled) return;
     errEl.textContent = ''; const label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ city: payload.crash_city || '', desc: payload.description || '' }, payload)) });
       const r = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(r.error || 'Something went wrong. Please call (346) 860-1929.');
-      try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, { eventID: r.event_id || r.lead_id }); } catch (e) {}
+      if (!res.ok || !r.ok) throw new Error(r.error || 'Something went wrong. Please call (346) 860-1929.');
+
       try { window.gtag && gtag('event', 'conversion', { send_to: 'G-RGZP7959W8', transaction_id: r.lead_id || undefined }); } catch (e) {}
       try { window.gtag && gtag('event', 'generate_lead', { lead_source: payload.source || 'connect' }); } catch (e) {}
       $('#doneRef').textContent = r.lead_id ? 'Reference ' + r.lead_id : '';
@@ -224,7 +225,7 @@ footer p{margin:0 0 8px}
     if (!validPhone(d.phone)) return (err.textContent = 'Enter a 10-digit phone number.');
     const consent = f.contact_consent.checked;
     const win = { asap: 'as soon as possible', morning: 'morning', afternoon: 'afternoon', evening: 'evening' }[d.callback_window] || 'as soon as possible';
-    send({ name: d.name.trim(), phone: d.phone, company_website: d.company_website, preferred_contact: 'call', contact_consent: consent, consent_text: consent ? consentText : '', source: 'express-callback', callback_requested: true, callback_window: d.callback_window || 'asap',
+    send({ name: d.name.trim(), phone: d.phone, company_website: d.company_website, preferred_contact: 'call', contact_consent: consent, meta_consent: f.meta_consent.checked, consent_text: consent ? consentText : '', source: 'express-callback', callback_requested: true, callback_window: d.callback_window || 'asap',
       description: `Express Connect: callback requested (${win})` + (d.note && d.note.trim() ? ` · ${d.note.trim().slice(0, 500)}` : '') }, $('button[type=submit]', f), err);
   });
 
@@ -259,6 +260,7 @@ footer p{margin:0 0 8px}
         <div class="f"><span>Best way to reach you</span></div>
         <div class="seg" role="radiogroup" aria-label="Best way to reach you"><label><input type="radio" name="preferred_contact" value="call" checked><span>Call me</span></label><label><input type="radio" name="preferred_contact" value="text"><span>Text me</span></label></div>
         <label class="consent"><input type="checkbox" name="contact_consent"><span>${consentText}</span></label>
+      <label class="consent"><input type="checkbox" name="meta_consent"><span>Optional: Share hashed contact details, IP address, browser and click identifiers with Meta to measure ads.</span></label>
         <div class="err" role="alert"></div>
         <button class="btn red" type="submit">Request help</button>
         <button class="btn ghost" type="button" id="qPrev2">Previous question</button>
@@ -274,7 +276,7 @@ footer p{margin:0 0 8px}
       if (d.preferred_contact === 'text' && !consent) return (err.textContent = 'To be contacted by text, check the consent box. Or choose "Call me."');
       const city = { 'Houston area': 'Houston', 'Dallas–Fort Worth': 'Dallas–Fort Worth', 'San Antonio': 'San Antonio', 'Austin': 'Austin' }[answers.area && answers.area.label] || '';
       const summary = 'Express Connect quiz · ' + Q.map((it) => `${it.q} ${answers[it.k] ? answers[it.k].label : '—'}`).join(' · ');
-      send({ name: d.name.trim(), phone: d.phone, company_website: d.company_website, preferred_contact: d.preferred_contact, contact_consent: consent, consent_text: consent ? consentText : '',
+      send({ name: d.name.trim(), phone: d.phone, company_website: d.company_website, preferred_contact: d.preferred_contact, contact_consent: consent, meta_consent: f.meta_consent.checked, consent_text: consent ? consentText : '',
         crash_recency: answers.when && answers.when.value, injured: answers.hurt && answers.hurt.value, medical_care: answers.doctor && answers.doctor.value, crash_city: city, description: summary, source: 'express-quiz' }, $('button[type=submit]', f), err);
     });
   }
@@ -282,7 +284,7 @@ footer p{margin:0 0 8px}
 </script>
 <script>/* call-tap tracking: counts taps on the phone number as a Contact (no personal data) */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
-try{window.fbq&&fbq('track','Contact',{content_name:'call_tap',page:location.pathname});}catch(x){}
+
 try{window.gtag&&gtag('event','call_tap',{page:location.pathname});}catch(x){}},true);</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>

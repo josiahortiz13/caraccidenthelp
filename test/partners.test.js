@@ -310,3 +310,16 @@ test('P13. the partners tab exists in the dashboard and shows the no-auto-send n
   assert.match(html, /data-panel="partners"/);
   assert.match(html, /never sends lead details/i);
 });
+
+test('A new opt-out blocks both recording and marking a referral sent', async () => {
+  process.env.REFERRALS_ENABLED = 'true';
+  const p = await makePartner();
+  await sign(p.id);
+  const lead = await makeLead({ share: true });
+  const body = { lead_id: lead, partner_id: p.id };
+  await post('referral-create', body);
+  const ref = await db.one('SELECT id FROM referrals WHERE lead_id = $1', [lead]);
+  await db.query('UPDATE leads SET sms_opt_out = true WHERE lead_id = $1', [lead]);
+  assert.equal((await post('referral-create', body)).json.code, 'contact_opt_out');
+  assert.equal((await post('referral-status', { id: ref.id, status: 'sent' })).status, 409);
+});

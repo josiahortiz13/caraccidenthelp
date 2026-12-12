@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texas crash map • Local accident guides | CrashHelpTX</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b10;color:#fafafa;font:16px/1.5 system-ui}
+header,main{max-width:1200px;margin:auto;padding:20px 5%}
+header{display:flex;justify-content:space-between;border-bottom:1px solid #282b34;font-weight:800}
+a{color:inherit;text-decoration:none}
+strong,small{color:#ff7979}
+small{letter-spacing:.14em;text-transform:uppercase;font-weight:750}
+main{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:4%;padding-top:5vh}
+h1{font-size:clamp(32px,4vw,60px);line-height:1.05;letter-spacing:-.045em;margin:12px 0}
+p{color:#c1c5ce}
+figure{margin:0;perspective:950px;background:radial-gradient(ellipse,#283345,transparent 70%)}
+#terrain{position:relative;aspect-ratio:1;transform-style:preserve-3d;transform:rotateX(22deg) rotateZ(-5deg);animation:arrive 1.4s cubic-bezier(.2,.7,.25,1)}
+@keyframes arrive{from{transform:translateZ(-190px) rotateX(56deg) rotateZ(-18deg)}}
+svg{width:100%;height:100%;position:absolute;inset:0}
+.depth{transform:translateZ(-14px);opacity:.4}
+button,.action{font:inherit;border-radius:12px;background:#191e29;color:white;cursor:pointer;border:1px solid #404652;padding:10px 12px;min-height:46px}
+button[aria-pressed=true],.action{background:#b92133;border-color:#ff7886}
+#terrain button{position:absolute;transform:translate3d(-50%,-50%,12px);background:transparent;border:0;width:44px;padding:0}
+#terrain button:after{content:'';display:block;margin:auto;width:13px;height:13px;border:3px solid white;border-radius:100%;background:#df3446;box-shadow:0 0 0 6px #ef445739}
+#terrain button[aria-pressed=true]:after{background:white;box-shadow:0 0 0 7px #ef4457,0 0 30px #ff6666}
+#cities{display:flex;flex-wrap:wrap;gap:7px}
+#guide{border-top:1px solid #404652;margin-top:22px;min-height:220px}
+.action{display:inline-block;font-weight:700}
+@media(max-width:760px){main{display:flex;flex-direction:column;padding-top:12px}figure{width:min(84vw,350px)}section{width:100%}header{font-size:14px}button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#terrain{animation:none;transform:none}}
+</style>
+<header><a href="/">CrashHelp<strong>TX</strong></a><a href="/es/quiz" lang="es">Ayuda en español →</a></header>
+<main>
+<figure aria-label="Approximate locations in Texas">
+<div id="terrain">
+<svg viewBox="0 0 100 100" aria-hidden="true">
+<defs>
+<linearGradient id="land" x2=".8" y2="1"><stop stop-color="#465774"/><stop offset="1" stop-color="#192435"/></linearGradient>
+<pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0H5" fill="none" stroke="#adcaff" stroke-opacity=".22" stroke-width=".3"/></pattern>
+<path id="tx" d="M32 5H52V25L58 28 62 27 69 30 74 29 79 31 85 29 94 33 94 44 98 52 96 61 89 63 83 69 72 76 67 82 67 88 70 96 59 93 53 87 50 80 43 73 39 66 34 64 30 65 26 72 17 66 14 59 3 48 2 44 31 44Z"/>
+</defs>
+<use href="#tx" fill="url(#land)" stroke="#96aaca" stroke-width=".45"/>
+<use href="#tx" fill="url(#grid)"/>
+</svg>
+</div>
+</figure>
+<section>
+<small>Texas · City guides</small>
+<h1>Texas crash map</h1>
+<p>Choose a marker or city for local next steps. Markers show city centers, not live crashes or risk levels.</p>
+<div id="cities"></div>
+<div id="guide" aria-live="polite"></div>
+<a href="/quiz">Start a free review →</a><p>Referral service · For emergencies call 911.</p>
+</section>
+</main>
+<script>
+const cities = [
+  ['Amarillo',41,15,'I-40 and I-27'],
+  ['Lubbock',41,32,'I-27 and Loop 289'],
+  ['El Paso',5,47,'I-10 and US 54'],
+  ['Dallas',74,39,'I-35E and I-30'],
+  ['Houston',84,61,'I-45 and the 610 Loop'],
+  ['Austin',64,56,'I-35 and US 183'],
+  ['San Antonio',56,65,'I-10 and Loop 410'],
+  ['Corpus Christi',66,78,'I-37 and SPID']
+];
+const terrain = document.getElementById('terrain');
+const shadow = terrain.querySelector('svg').cloneNode(false);
+shadow.classList.add('depth');
+shadow.innerHTML = '<use href="#tx" fill="#7187a5"/>';
+terrain.prepend(shadow);
+const guide = document.getElementById('guide');
+function select(city) {
+  const [name,x,y,roads] = city;
+  document.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.city === name));
+  const path = name === 'Houston' ? 'houston-crash-map' : name.toLowerCase().replaceAll(' ', '-');
+  guide.innerHTML = '<h2>' + name + '</h2><p>Near ' + roads + '? Note the nearest exit, direction of travel and responding agency for your report.</p><a class="action" href="/' + path + '">Open ' + name + ' guide →</a>';
+}
+cities.forEach(city => {
+  const [name,x,y] = city;
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.dataset.city = name;
+  button.onclick = () => select(city);
+  document.getElementById('cities').append(button);
+  const pin = document.createElement('button');
+  pin.title = pin.dataset.city = name;
+  pin.setAttribute('aria-label', name);
+  pin.style.left = x + '%';
+  pin.style.top = y + '%';
+  pin.onclick = () => { select(city); guide.scrollIntoView({block:'nearest'}); };
+  terrain.append(pin);
+});
+select(cities[4]);
+</script>
+</html>
