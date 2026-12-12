@@ -67,18 +67,7 @@ gtag('config','G-RGZP7959W8');
 </script>
 <!-- End Google Analytics -->
 
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');
-fbq('track','PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=916414724736743&ev=PageView&noscript=1"/></noscript>
-<!-- End Meta Pixel -->
+
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
@@ -772,7 +761,7 @@ a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
 <nav class="rx-nav">
   <a href="/" class="logo" aria-label="CrashHelpTX home">CrashHelp<span>TX</span></a>
   <div class="rx-links"><a href="#how">How it works</a><a href="#first-72">First 72 hours</a><a href="#help">What you get</a><a href="#faq">FAQ</a><a href="/es">Español</a></div>
-  <div class="rx-nav-cta"><a class="t" href="tel:+13468601929">(346) 860-1929</a><a class="rx-btn" href="#form-section">Free case review</a></div>
+  <div class="rx-nav-cta"><a class="mobile-es" href="/es" lang="es">Español</a><a class="t" href="tel:+13468601929">(346) 860-1929</a><a class="rx-btn" href="#review">Free case review</a></div>
 </nav>
 
 <!-- HERO -->
@@ -783,13 +772,13 @@ a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
       <h1>Hit by another driver? Get <em>real</em> answers, free.</h1>
       <p class="sub">The other driver's insurance company has people working for them. Talk to someone on your side first. We connect you with a licensed Texas injury attorney, with no upfront fees.</p>
       <div class="rx-ctas">
-        <a class="rx-btn" href="#form-section">Start my free review →</a>
+        <a class="rx-btn" href="#review">Start my free review →</a>
         <a class="rx-btn ghost" href="tel:+13468601929">📞 Call (346) 860-1929</a>
       </div>
       <p class="rx-note">Free to talk · No upfront fees · Referral service, not a law firm</p>
-      <div class="rx-checks"><span>Takes 2 minutes</span><span>Confidential</span><span>All of Texas</span></div>
+      <a class="map-link" href="/texas-crash-map">Explore the Texas crash map →</a><div class="rx-checks"><span>Takes 2 minutes</span><span>Confidential</span><span>All of Texas</span></div>
     </div>
-    <div class="rx-card" aria-label="Your free case review">
+    <div class="rx-card" id="review" aria-label="Your free case review">
       <div class="rx-card-top"><span class="ttl">Your free case review</span><span style="font-size:12px;color:#9a9a9a"><span class="rx-dot"></span>Open 24/7</span></div>
       <ol class="rx-prog">
         <li><span class="n">1</span><span class="tx">Tell us what happened</span><span class="rx-tag you">You · 2 min</span></li>
@@ -844,7 +833,7 @@ a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
     if (sent[name]) return; sent[name] = 1;
     var d = { video: wrap.classList.contains('portrait') ? 'crashhelptx-ad-v6-vertical' : 'crashhelptx-ad-v6', format: wrap.classList.contains('portrait') ? 'vertical' : 'feed' };
     try { window.gtag && gtag('event', name, d); } catch (e) {}
-    try { window.fbq && fbq('trackCustom', name, d); } catch (e) {}
+
   }
   v.addEventListener('play', function () { ev('video_play'); });
   v.addEventListener('ended', function () { ev('video_complete'); });
@@ -915,7 +904,7 @@ a.rx-feat:hover{border-color:#3a3a3a;transform:translateY(-2px)}
   <div class="rx-wrap">
     <div class="rx-head"><span class="rx-kicker">What you get</span><h2>Everything you need after a <em>crash.</em></h2></div>
     <div class="rx-grid">
-      <a class="rx-feat fade-up" href="#form-section"><div class="ic">📋</div><h3>Free case review</h3><p>Talk it through with a specialist. No cost, no pressure.</p><span class="go">Start now →</span></a>
+      <a class="rx-feat fade-up" href="#review"><div class="ic">📋</div><h3>Free case review</h3><p>Talk it through with a specialist. No cost, no pressure.</p><span class="go">Start now →</span></a>
       <div class="rx-feat fade-up"><div class="ic">⚖️</div><h3>Licensed Texas attorneys</h3><p>If it's a fit, we connect you with a licensed Texas injury attorney.</p></div>
       <a class="rx-feat fade-up" href="/es"><div class="ic">🇲🇽</div><h3>Se habla español</h3><p>Help in Spanish, any time.</p><span class="go">Ver en español →</span></a>
       <a class="rx-feat fade-up" href="/texas-crash-report"><div class="ic">🚓</div><h3>Get your crash report</h3><p>How to find your Texas crash report, or get free help ordering it.</p><span class="go">Get help →</span></a>
@@ -1097,7 +1086,7 @@ function submitLead(data, successEl, btn, btnOriginal){
   .then(function(j){
     // One conversion per saved lead: the lead ID is the event ID, so Meta/GA count it once.
     var id = j && j.lead_id;
-    if(window.fbq) fbq('track', 'Lead', {content_name: data.source || 'form'}, (j && j.event_id) || id ? {eventID: (j && j.event_id) || id} : undefined);
+
     if(window.gtag) gtag('event','conversion',{send_to:'G-RGZP7959W8',value:1,currency:'USD',transaction_id:id||undefined});
     setTimeout(function(){ window.location.href = '/thank-you.html'; }, 900); // let the pixel/GA beacons finish before leaving
   })
@@ -1131,7 +1120,7 @@ document.addEventListener('mouseleave', function(e){
   if(e.clientY < 10 && !exitShown){
     exitShown = true;
     document.getElementById('exit-popup').classList.add('show');
-    if(window.fbq) fbq('track','ViewContent',{content_name:'exit-intent'});
+
   }
 });
 /* mobile: trigger after 45s of inactivity */

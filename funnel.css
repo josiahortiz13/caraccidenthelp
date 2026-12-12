@@ -39,3 +39,45 @@
   .chx-quiz{padding:18px 16px 16px;margin-top:18px}
   .chx-q-text{font-size:27px}
 }
+
+.chx-q-form select{width:100%;min-height:48px;padding:10px;background:#151515;color:white;border:1px solid #555;border-radius:10px;font-size:16px}
+.chx-q-form,.chx-q-form label,.chx-quiz{min-width:0}
+.chx-q-lang,.chx-q-back{min-height:44px}
+#review,.chx-quiz{scroll-margin-top:90px}
+.rx .mobile-es{display:none}
+.rx .map-link{display:inline-block;color:#ff9999;padding:12px 0;font-weight:600}
+@media(max-width:900px){
+  .rx .mobile-es{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+  .rx .rx-hero-grid{gap:20px;grid-template-columns:minmax(0,1fr)}
+  .rx .rx-hero{padding:26px 0 36px}
+  .rx .rx-hero h1,.hero h1{font-size:clamp(34px,9vw,54px);text-wrap:balance}
+  .rx .rx-hero .sub{font-size:16px;line-height:1.5}
+  .rx .rx-card{padding:18px}
+  .rx .rx-nav{padding-inline:4vw}
+  .rx .rx-nav-cta{gap:10px}
+  .rx .rx-ctas a{width:100%}
+}
+@media(max-width:420px){.rx .rx-nav .rx-btn{display:none}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .fade-up{opacity:1!important;transform:none!important}
+}
+
+/* A short perspective approach to the road, behind the review panel. */
+.rx .rx-hero{perspective:700px}
+.rx .rx-hero::after{
+  content:"";position:absolute;pointer-events:none;bottom:-35%;left:-40%;width:180%;height:110%;
+  background:linear-gradient(90deg,transparent 34%,#ff536444 34.2%,transparent 34.5% 65%,#ff536444 65.2%,transparent 65.5%),
+    repeating-linear-gradient(0deg,#ffd4ab66 0 36px,transparent 36px 108px) center/4px 100% no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 119px,#ff978412 120px 121px);
+  mask-image:linear-gradient(transparent,#000 80%);
+  transform:rotateX(72deg) rotateZ(-12deg);
+  animation:approach 3.8s ease-out both
+}
+.rx .rx-hero-grid{z-index:1}
+@keyframes approach{
+  from{transform:translateZ(-240px) rotateX(60deg) rotateZ(-5deg);opacity:0}
+  to{transform:translateZ(0) rotateX(72deg) rotateZ(-12deg);opacity:.72}
+}
+@media(max-width:680px){body:has(.chx-quiz) .wa-btn{display:none}}

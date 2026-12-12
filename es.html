@@ -49,18 +49,7 @@ gtag('config','G-RGZP7959W8');
 </script>
 <!-- End Google Analytics -->
 
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');
-fbq('track','PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=916414724736743&ev=PageView&noscript=1"/></noscript>
-<!-- End Meta Pixel -->
+
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
@@ -541,7 +530,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
 <!-- HERO -->
 <section class="hero">
   <div class="hero-video" aria-hidden="true">
-    <video autoplay muted loop playsinline preload="metadata" poster="/media/crash-hero-poster.jpg">
+    <video id="background-film" muted loop playsinline preload="metadata" poster="/media/crash-hero-poster.jpg">
       <source src="/media/crash-hero.webm" type="video/webm"/>
       <source src="/media/crash-hero.mp4" type="video/mp4"/>
     </video>
@@ -637,7 +626,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
     if (sent[name]) return; sent[name] = 1;
     var d = { video: 'crashhelptx-ad-es-v6', format: wrap.classList.contains('portrait') ? 'vertical' : 'feed', lang: 'es' };
     try { window.gtag && gtag('event', name, d); } catch (e) {}
-    try { window.fbq && fbq('trackCustom', name, d); } catch (e) {}
+
   }
   v.addEventListener('play', function () { ev('video_play'); });
   v.addEventListener('ended', function () { ev('video_complete'); });
@@ -776,6 +765,7 @@ footer p{color:var(--muted);font-size:12px;line-height:1.8;max-width:600px;margi
   var types = ['Choque por Alcance','Impacto Lateral','Accidente en Autopista','Accidente de Camión','Conductor Borracho','Choque en Intersección'];
   var el = document.getElementById('accident-type');
   if(!el) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent=types[0]; return; }
   var idx = 0, charIdx = 0, deleting = false;
   function tick(){
     var word = types[idx];
@@ -813,7 +803,7 @@ function submitLead(data, successEl, btn, btnOriginal){
   .then(function(j){
     // One conversion per saved lead: the lead ID is the event ID, so Meta/GA count it once.
     var id = j && j.lead_id;
-    if(window.fbq) fbq('track', 'Lead', {content_name: data.source || 'form'}, (j && j.event_id) || id ? {eventID: (j && j.event_id) || id} : undefined);
+
     if(window.gtag) gtag('event','conversion',{send_to:'G-RGZP7959W8',transaction_id:id||undefined});
     setTimeout(function(){ window.location.href = '/thank-you'; }, 900); // let the pixel/GA beacons finish before leaving
   })
@@ -851,7 +841,7 @@ document.addEventListener('mouseleave', function(e){
   if(e.clientY < 10 && !exitShown){
     exitShown = true;
     document.getElementById('exit-popup').classList.add('show');
-    if(window.fbq) fbq('track','ViewContent',{content_name:'exit-intent'});
+
   }
 });
 var mobileExitTimer = setTimeout(function(){

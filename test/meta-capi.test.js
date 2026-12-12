@@ -19,12 +19,12 @@ global.__crashhelpMetaFetch = (url, opts) => {
 };
 
 let base, server;
-const EVENT_ID = 'evt_1234567890abcdef';
+const EVENT_ID = '12345678-1234-4567-890a-123456789abc';
 async function submit(over = {}, headers = {}) {
   const body = {
     first_name: 'Maria', last_name: "O'Neil", phone: '(832) 555-0199', email: '  Maria@Example.com ',
     crash_date: new Date().toISOString().slice(0, 10), crash_city: 'Houston', person_type: 'driver', injured: 'yes', medical_care: 'yes',
-    vehicle_damage: 'yes', insurance_info: 'unsure', description: 'Rear-ended on Beltway 8', preferred_contact: 'call', contact_consent: true,
+    vehicle_damage: 'yes', insurance_info: 'unsure', description: 'Rear-ended on Beltway 8', preferred_contact: 'call', meta_consent: true, contact_consent: true,
     utm_source: 'meta', utm_medium: 'paid', utm_campaign: 'crash-video', fbclid: 'IwAR0abc', landing_page: '/start?utm_source=meta&fbclid=IwAR0abc',
     source: 'quiz-funnel', event_id: EVENT_ID, ...over,
   };
@@ -37,29 +37,29 @@ async function submit(over = {}, headers = {}) {
 }
 async function events(id) { return (await db.query('SELECT type, detail FROM events WHERE lead_id = $1 ORDER BY id', [id])).rows; }
 function setEnv(on) {
-  if (on) { process.env.META_CAPI_TOKEN = 'test-token-not-real'; process.env.META_PIXEL_ID = '916414724736743'; }
+  if (on) { process.env.META_TEST_EVENT_CODE = 'TEST_ONLY'; process.env.META_CAPI_TOKEN = 'test-token-not-real'; process.env.META_PIXEL_ID = '916414724736743'; }
   else { delete process.env.META_CAPI_TOKEN; delete process.env.META_PIXEL_ID; }
 }
 
 test.before(async () => { server = await h.start(); base = 'http://localhost:' + server.address().port; });
 test.after(() => { server.close(); setEnv(false); delete process.env.META_TEST_EVENT_CODE; });
 test.beforeEach(async () => {
-  meta.calls.length = 0; meta.mode = 'ok'; capi.config.timeoutMs = 3000; setEnv(true); delete process.env.META_TEST_EVENT_CODE;
+  meta.calls.length = 0; meta.mode = 'ok'; capi.config.timeoutMs = 3000; setEnv(true);
   await db.query('DELETE FROM leads'); await db.query('DELETE FROM rate_limits');
 });
 
-test('M1. consent + env: one Lead event with hashed user data, same event_id as the Pixel, logged on the timeline', async () => {
+test('M1. consent + env: one Lead event with hashed user data, stable event_id, logged on the timeline', async () => {
   const r = await submit({}, { Cookie: '_fbp=fb.1.1700000000000.123456789; other=x' });
   assert.equal(r.status, 200);
-  assert.equal(r.json.event_id, EVENT_ID, 'server echoes the event_id the Pixel uses');
+  assert.equal(r.json.event_id, EVENT_ID, 'server echoes the event_id');
   assert.equal(meta.calls.length, 1);
   const { url, body } = meta.calls[0];
   assert.equal(url, `https://graph.facebook.com/${capi.GRAPH_API_VERSION}/916414724736743/events`);
   assert.equal(body.access_token, 'test-token-not-real');
-  assert.equal(body.test_event_code, undefined);
+  assert.equal(body.test_event_code, 'TEST_ONLY');
   const ev = body.data[0];
   assert.equal(ev.event_name, 'Lead'); assert.equal(ev.event_id, EVENT_ID); assert.equal(ev.action_source, 'website');
-  assert.equal(ev.event_source_url, 'https://www.crashhelptx.com/quiz', 'page URL, query string dropped');
+  assert.equal(ev.event_source_url, 'https://www.crashhelptx.com/start', 'page URL, query string dropped');
   assert.ok(Math.abs(ev.event_time - Date.now() / 1000) < 60);
   const u = ev.user_data;
   assert.deepEqual(u.em, [sha('maria@example.com')]);
@@ -83,11 +83,11 @@ test('M2. custom_data carries only lead-source/landing fields, never injury/acci
     assert.ok(!FORBIDDEN.test(k), 'forbidden key ' + k);
   }
   for (const k of ['injury_status', 'injured', 'medical_status', 'medical_care', 'insurance_available', 'insurance_info', 'description', 'crash_city', 'crash_date', 'vehicle_damage']) assert.ok(!(k in cd), k + ' absent');
-  assert.equal(cd.lead_source, 'quiz-funnel'); assert.equal(cd.utm_campaign, 'crash-video');
+  assert.deepEqual(Object.keys(cd), ['landing_page']);
   assert.equal(cd.landing_page, '/start', 'landing path only, no query string');
   // Even when handed a full lead, the builder drops everything off the allowlist.
   const ev = capi.buildLeadEvent({ data: { contact_consent: true, source: 'x', injury_status: 'yes', medical_status: 'yes', description: 'neck pain', insurance_available: 'no', crash_city: 'Houston' }, req: { headers: {} }, ip: '1.2.3.4', eventId: EVENT_ID });
-  assert.deepEqual(Object.keys(ev.custom_data), ['lead_source', 'content_name']);
+  assert.deepEqual(Object.keys(ev.custom_data), []);
 });
 
 test('M3. no consent → no event (lead still saved)', async () => {
@@ -129,7 +129,7 @@ test('M6. Meta hangs → request times out, lead still succeeds; network error l
   assert.equal((await events(r2.json.lead_id)).find((e) => e.type === 'meta_capi_failed').detail.reason, 'network_error');
 });
 
-test('M7. event_id: unsafe value refused → falls back to the lead ID (what older pages give the Pixel)', async () => {
+test('M7. event_id: unsafe value refused → falls back to the lead ID', async () => {
   const r = await submit({ event_id: '<script>alert(1)</script>' });
   assert.equal(r.json.event_id, r.json.lead_id);
   assert.equal(meta.calls[0].body.data[0].event_id, r.json.lead_id);
@@ -157,18 +157,29 @@ test('M9. normalization: phone digits with US country code, email trim+lowercase
   assert.equal(capi.fbcValue({}, '', 1), '');
 });
 
-test('M10. the browser side sends event_id with every lead POST and every Pixel Lead uses the echoed event_id', () => {
-  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
-  assert.match(fs.readFileSync(path.join(root, 'attribution.js'), 'utf8'), /if \(!body\.event_id\) body\.event_id = newEventId\(\)/);
-  const files = fs.readdirSync(root).filter((f) => /\.(html|js)$/.test(f)).concat(fs.readdirSync(path.join(root, 'houston')).map((f) => 'houston/' + f));
-  let n = 0;
-  for (const f of files) {
-    const src = fs.readFileSync(path.join(root, f), 'utf8');
-    for (const m of src.matchAll(/fbq\('track', ?'Lead'[^;]*|track\(true, 'Lead'[^;]*/g)) {
-      if (f === 'partners.html') continue; // business signups: never sent server-side, no dedupe needed
-      n++;
-      assert.match(m[0], /event_id/, `${f} Pixel Lead uses the server-echoed event_id`);
+test('M10. static pages cannot bootstrap Pixel or send a noscript beacon', () => {
+  const fs = require('fs');
+  for (const dir of ['.', 'houston']) {
+    for (const f of fs.readdirSync(dir).filter(f => /\.(html|js)$/.test(f))) {
+      assert.doesNotMatch(fs.readFileSync(dir + '/' + f, 'utf8'), /fbq|facebook\.com\/tr|fbevents\.js/i, f);
     }
   }
-  assert.ok(n >= 30, 'checked every lead page (' + n + ')');
+});
+
+test('M11. contact permission alone, string consent and missing test code all fail closed', async () => {
+  for (const meta_consent of [undefined, false, 'true']) {
+    assert.equal((await submit({ meta_consent })).status, 200);
+  }
+  delete process.env.META_TEST_EVENT_CODE;
+  assert.equal((await submit()).status, 200);
+  assert.equal(meta.calls.length, 0);
+});
+
+test('M12. malformed cookies and sensitive campaign values stay out of Meta', async () => {
+  const r = await submit({ fbclid: 'private@example.org', utm_campaign: 'private@example.org',
+    landing_page: '/private@example.org' }, { Cookie: '_fbp=%XX; other=%XX' });
+  assert.equal(r.status, 200);
+  assert.ok((await events(r.json.lead_id)).some(e => e.type === 'meta_consent'));
+  assert.equal(meta.calls.length, 1);
+  assert.doesNotMatch(JSON.stringify(meta.calls[0].body), /private@example/);
 });

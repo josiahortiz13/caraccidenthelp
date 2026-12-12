@@ -20,17 +20,7 @@ gtag('js',new Date());
 gtag('config','G-RGZP7959W8');
 </script>
 
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');
-fbq('track','PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=916414724736743&ev=PageView&noscript=1"/></noscript>
+
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -681,7 +671,7 @@ function handlePartnerSubmit(e){
     })
   }).then(function(r){
     if(!r.ok) throw new Error();
-    if(window.fbq) fbq('track','Lead');
+
     if(window.gtag) gtag('event','conversion',{send_to:'G-RGZP7959W8',value:1,currency:'USD'});
     setTimeout(function(){ window.location.href = '/thank-you.html'; }, 900); // let the pixel/GA beacons finish before leaving
   }).catch(function(){
@@ -694,7 +684,7 @@ function handlePartnerSubmit(e){
 </script>
 <script>/* call-tap tracking: counts taps on the phone number as a Contact (no personal data) */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
-try{window.fbq&&fbq('track','Contact',{content_name:'call_tap',page:location.pathname});}catch(x){}
+
 try{window.gtag&&gtag('event','call_tap',{page:location.pathname});}catch(x){}},true);</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>

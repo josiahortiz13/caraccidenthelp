@@ -14,8 +14,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;900&family=Overpass+Mono:wght@700&family=Public+Sans:wght@400;500;600&display=swap">
-<!-- Meta Pixel -->
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');fbq('track','PageView');</script>
+
 <!-- Google tag -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RGZP7959W8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RGZP7959W8');</script>
@@ -226,7 +225,7 @@ footer p{margin:0 0 8px}
   const params = new URLSearchParams(location.search);
   let lang = (params.get('lang') || '').toLowerCase() === 'es' || /^\/es/.test(location.pathname) ? 'es' : 'en';
 
-  const track = (name, data) => { try { window.gtag && gtag('event', name, Object.assign({ lang }, data || {})); } catch (e) {} try { window.fbq && fbq('trackCustom', name, { lang }); } catch (e) {} /* no quiz answers (injury, crash timing) to Meta */ };
+  const track = (name, data) => { try { window.gtag && gtag('event', name, Object.assign({ lang }, data || {})); } catch (e) {}  /* no quiz answers (injury, crash timing) to Meta */ };
   document.querySelectorAll('a[href^="tel:"]').forEach((a) => a.addEventListener('click', () => track('call_click', { where: a.dataset.call || 'page' })));
 
   // ── Quiz state ───────────────────────────────────────────────────────────
@@ -266,7 +265,7 @@ footer p{margin:0 0 8px}
         const i = +b.dataset.i, [label, val] = opts[i];
         answers[k] = { i, label, value: val };
         if (!started) { started = true; track('quiz_start'); }
-        track('quiz_answer', { q: qi + 1, key: k, answer: val || 'other_tx' });
+        track('quiz_answer', { q: qi + 1 });
         body.querySelectorAll('.ans').forEach((x) => x.classList.toggle('sel', x === b));
         setTimeout(() => { qi = Math.min(qi + 1, flow().length); render(); }, 170);
       }));
@@ -294,7 +293,7 @@ footer p{margin:0 0 8px}
 
   function renderResult(focus) {
     const F = flow(); bars(F.length + 1, F.length + 1);
-    if (!completed) { completed = true; track('quiz_complete', { hurt: v('hurt'), when: v('when') }); try { window.fbq && fbq('track', 'ViewContent', { content_name: 'quiz_result' }); } catch (e) {} }
+    if (!completed) { completed = true; track('quiz_complete');  }
     const hurtish = v('hurt') && v('hurt') !== 'no';
     const sos = hurtish && v('doctor') !== 'yes' ? `<div class="sos" role="note">${L().sos}</div>` : '';
     const prior = $('#qz') ? Object.fromEntries(new FormData($('#qz'))) : {};
@@ -311,6 +310,7 @@ footer p{margin:0 0 8px}
         <div class="f"><span>${L().reach}</span></div>
         <div class="seg" role="radiogroup" aria-label="${esc(L().reach)}"><label><input type="radio" name="preferred_contact" value="call" ${prior.preferred_contact !== 'text' ? 'checked' : ''}><span>${L().call}</span></label><label><input type="radio" name="preferred_contact" value="text" ${prior.preferred_contact === 'text' ? 'checked' : ''}><span>${L().text}</span></label></div>
         <label class="consent"><input type="checkbox" name="contact_consent" ${consentWas ? 'checked' : ''}><span id="consentText">${esc(L().consent)}</span></label>
+        <label class="consent"><input type="checkbox" name="meta_consent"><span>${lang === 'es' ? 'Opcional: Compartir datos de contacto cifrados mediante hash, dirección IP e identificadores del navegador y de clics con Meta para medir anuncios.' : 'Optional: Share hashed contact details, IP address, browser and click identifiers with Meta to measure ads.'}</span></label>
         <p class="err" role="alert"></p>
         <button class="btn red" type="submit">${L().submit}</button>
         <p class="fine">${L().fine}</p>
@@ -331,6 +331,7 @@ footer p{margin:0 0 8px}
   async function onSubmit(e) {
     e.preventDefault();
     const f = e.target, err = $('.err', f), btn = $('button[type=submit]', f), d = Object.fromEntries(new FormData(f));
+    if (btn.disabled) return;
     if (!(d.first_name || '').trim()) return (err.textContent = L().eName);
     if (!validPhone(d.phone)) return (err.textContent = L().ePhone);
     const consent = f.contact_consent.checked;
@@ -338,7 +339,7 @@ footer p{margin:0 0 8px}
     const summary = `Quiz funnel (${lang.toUpperCase()}) · ` + flow().map((k) => `${T.en.Q[k][0]} ${answers[k] ? T.en.Q[k][1][answers[k].i][0] : '—'}`).join(' · ');
     const payload = {
       first_name: d.first_name.trim(), phone: d.phone, company_website: d.company_website,
-      preferred_contact: d.preferred_contact || 'call', contact_consent: consent, consent_text: consent ? $('#consentText').textContent : '',
+      preferred_contact: d.preferred_contact || 'call', contact_consent: consent, meta_consent: f.meta_consent.checked, consent_text: consent ? $('#consentText').textContent : '',
       crash_recency: v('when'), injured: v('hurt'), medical_care: v('doctor') || undefined, person_type: v('role'),
       crash_city: v('area') || '', city: v('area') || '', description: summary,
       source: lang === 'es' ? 'quiz-funnel-es' : 'quiz-funnel', campaign: params.get('utm_campaign') || undefined,
@@ -347,8 +348,8 @@ footer p{margin:0 0 8px}
     try {
       const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const r = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(r.error || L().eGen);
-      try { window.fbq && fbq('track', 'Lead', { content_name: payload.source }, (r.event_id || r.lead_id) ? { eventID: r.event_id || r.lead_id } : undefined); } catch (x) {}
+      if (!res.ok || !r.ok) throw new Error(L().eGen);
+
       submitted = { ref: r.lead_id || '', how: payload.preferred_contact };
       renderDone(); scrollCard();
     } catch (ex) {
@@ -374,7 +375,7 @@ footer p{margin:0 0 8px}
 </script>
 <script>/* call-tap tracking: counts taps on the phone number as a Contact (no personal data) */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
-try{window.fbq&&fbq('track','Contact',{content_name:'call_tap',page:location.pathname});}catch(x){}
+
 try{window.gtag&&gtag('event','call_tap',{page:location.pathname});}catch(x){}},true);</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>

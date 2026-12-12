@@ -42,9 +42,7 @@ module.exports = async (req, res) => {
     data.consent_page_url = '';
   }
 
-  // Meta dedupe: the browser Pixel fires its Lead with the event_id we return here, and the
-  // Conversions API event uses the same one. Fallback (old cached pages send none): the lead ID,
-  // which is what those pages pass to the Pixel; a random UUID if there is no lead ID.
+  // Keep a stable event ID across client retries.
   const clientEventId = capi.eventIdFrom(raw.event_id);
   let result;
   try {
@@ -53,9 +51,19 @@ module.exports = async (req, res) => {
     return fallback(req, res, data, err, ip, clientEventId);
   }
   const eventId = clientEventId || result.lead_id || require('crypto').randomUUID();
-  const meta = await capi.sendLead({ data, req, ip, eventId, leadId: result.lead_id }); // never throws; ≤3 s
-  if (meta.attempted) {
-    await store.event(result.lead_id, meta.sent ? 'meta_capi_sent' : 'meta_capi_failed', { event_id: eventId, status: meta.status || null, reason: meta.reason || null });
+  // If consent cannot be recorded, skip advertising without failing a saved lead.
+  if (raw.meta_consent === true && raw.contact_consent === true && !data.is_partner) {
+    try {
+      const recorded = await store.event(result.lead_id, 'meta_consent', { version: 1, event_id: eventId });
+      if (!recorded) throw new Error('Consent record unavailable');
+      const meta = await capi.sendLead({ data: { ...data, meta_consent: true }, req, ip, eventId, leadId: result.lead_id });
+      if (meta.attempted) {
+        await store.event(result.lead_id, meta.sent ? 'meta_capi_sent' : 'meta_capi_failed',
+          { event_id: eventId, status: meta.status || null, reason: meta.reason || null });
+      }
+    } catch {
+      log.info('Meta processing unavailable', { lead_id: result.lead_id });
+    }
   }
   return sendJson(res, 200, { ok: true, lead_id: result.lead_id, event_id: eventId });
 };

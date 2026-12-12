@@ -15,8 +15,7 @@
 <meta name="theme-color" content="#0d0c0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;900&family=Overpass+Mono:wght@700&family=Public+Sans:wght@400;500;600&display=swap">
-<!-- Meta Pixel -->
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');fbq('track','PageView');</script>
+
 <!-- Google tag -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RGZP7959W8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RGZP7959W8');</script>
@@ -136,7 +135,7 @@ document.querySelectorAll('[data-cta]').forEach(function (el) {
   el.addEventListener('click', function () {
     var d = { cta: el.dataset.cta, page: 'texas-crash-report' };
     try { window.gtag && gtag('event', 'guide_cta', d); } catch (e) {}
-    try { window.fbq && fbq('trackCustom', 'GuideCTA', d); } catch (e) {}
+
   });
 });
 </script>
@@ -162,7 +161,7 @@ document.querySelectorAll('[data-cta]').forEach(function (el) {
         source: lawyer ? 'report-help-attorney' : 'report-help', description: desc, desc: desc }) });
       var r = await res.json().catch(function () { return {}; });
       if (!res.ok) throw new Error(r.error || 'Something went wrong. Please call (346) 860-1929.');
-      try { window.fbq && fbq('track', 'Lead', { content_name: 'report-help' }, { eventID: r.event_id || r.lead_id }); } catch (x) {}
+
       try { window.gtag && gtag('event', 'generate_lead', { lead_source: 'report-help' }); } catch (x) {}
       document.getElementById('rhRef').textContent = r.lead_id ? 'Reference ' + r.lead_id : '';
       f.hidden = true; document.getElementById('rhDone').hidden = false;
@@ -172,7 +171,7 @@ document.querySelectorAll('[data-cta]').forEach(function (el) {
 </script>
 <script>/* call-tap tracking: counts taps on the phone number as a Contact (no personal data) */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;
-try{window.fbq&&fbq('track','Contact',{content_name:'call_tap',page:location.pathname});}catch(x){}
+
 try{window.gtag&&gtag('event','call_tap',{page:location.pathname});}catch(x){}},true);</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>

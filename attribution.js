@@ -2,9 +2,8 @@
  * 1) Saves first-touch UTMs, gclid, fbclid, landing page and referrer for the visit.
  * 2) Adds them to every POST /api/lead from any page (no per-form changes needed).
  * 3) Keeps any lead the server could not accept and resends it later.
- * 4) Fires call-click and form conversions to GA4, Meta Pixel and (once IDs are set) Google Ads.
- * 5) Gives every lead POST an event_id. The server sends it to the Meta Conversions API and echoes it back
- *    as `event_id`; the page fires the browser Pixel Lead with that same ID, so Meta counts the lead once.
+ * 4) Fires call-click and form conversions to GA4 and (once IDs are set) Google Ads.
+ * 5) Uses one event ID across retries for server-side conversion deduplication.
  */
 (function () {
   // Google Ads: fill these in from Google Ads → Goals → Conversions → (action) → Tag setup. Leave blank to skip.
@@ -34,7 +33,7 @@
   }
   window.CHX_ADS_CONVERSION = adsConversion;
 
-  // Deduplication ID shared by the browser Pixel and the server-side Conversions API event.
+  // Stable ID for retries.
   function newEventId() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
     return 'ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
@@ -46,7 +45,7 @@
     window.fetch = function (url, opts) {
       try {
         var u = typeof url === 'string' ? url : (url && url.url) || '';
-        if (/\/api\/lead(\?|$)/.test(u) && opts && opts.method === 'POST' && typeof opts.body === 'string') {
+        if (/^\/api\/lead(\?|$)/.test(u) && opts && opts.method === 'POST' && typeof opts.body === 'string') {
           var body = JSON.parse(opts.body);
           KEYS.concat(['landing_page', 'referrer']).forEach(function (k) { if (!body[k] && attr[k]) body[k] = attr[k]; });
           if (!body.event_id) body.event_id = newEventId(); // kept on queued retries, so a resend reuses it
@@ -67,27 +66,29 @@
     };
   }
 
-  // Never lose a lead to a bad connection or a server outage: keep it in this browser and resend
-  // on the next page load or when the connection comes back. The server de-duplicates by phone/email.
-  var QKEY = 'chx_pending_leads';
-  function readQ() { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch (e) { return []; } }
-  function writeQ(q) { try { q.length ? localStorage.setItem(QKEY, JSON.stringify(q.slice(-5))) : localStorage.removeItem(QKEY); } catch (e) {} }
+  // Avoid persisting accident and contact details on shared devices. Drain any
+  // legacy queue once, without writing new submissions to browser storage.
+  var pending = [];
+  try {
+    var legacy = JSON.parse(localStorage.getItem('chx_pending_leads') || '[]');
+    if (Array.isArray(legacy)) pending = legacy.filter(function (x) {
+      return x && x.body && Date.now() - x.at < 7 * 864e5;
+    });
+    localStorage.removeItem('chx_pending_leads');
+  } catch (e) {}
   function queueLead(body) {
-    if (body.client_retry) return;
-    var q = readQ(); q.push({ body: body, at: Date.now() }); writeQ(q);
+    if (!body.client_retry) pending.push({ body: body, at: Date.now() });
   }
   var flushing = false;
   function flushQueue() {
-    if (flushing || !origFetch) return;
-    var q = readQ().filter(function (x) { return Date.now() - x.at < 7 * 864e5; });
-    if (!q.length) return writeQ([]);
+    if (flushing || !origFetch || !pending.length) return;
     flushing = true;
-    var item = q[0];
+    var item = pending[0];
     var body = Object.assign({}, item.body, { client_retry: true });
     origFetch.call(window, '/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (res) {
         flushing = false;
-        if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) { writeQ(readQ().slice(1)); flushQueue(); }
+        if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) { pending.shift(); flushQueue(); }
       }, function () { flushing = false; });
   }
   window.CHX_FLUSH_LEADS = flushQueue;
@@ -98,7 +99,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="tel:"]');
     if (!a) return;
-    try { window.fbq && fbq('track', 'Contact', { method: 'call' }); } catch (x) {}
+
     try { window.gtag && gtag('event', 'click_to_call', { source: attr.utm_source || 'direct', campaign: attr.utm_campaign || '' }); } catch (x) {}
     adsConversion(GOOGLE_ADS.callLabel);
   }, true);

@@ -29,18 +29,7 @@ ROADS = [
 HEAD_TAGS = '''<!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RGZP7959W8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RGZP7959W8');</script>
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('set','autoConfig',false,'916414724736743');fbq('init','916414724736743');
-fbq('track','PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=916414724736743&ev=PageView&noscript=1"/></noscript>
-<!-- End Meta Pixel -->'''
+'''
 
 CSS = '''*{margin:0;padding:0;box-sizing:border-box}
 :root{--red:#e03030;--red-dim:rgba(224,48,48,.1);--red-border:rgba(224,48,48,.3);--bg:#080808;--card:#0f0f0f;--border:#1c1c1c;--text:#f2f2f2;--muted:#8a8a8a}
